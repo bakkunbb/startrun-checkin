@@ -11,6 +11,8 @@
 
 | 2026-12-10 | 저장소: 새 저장소(`startrun-admin`)로 시작, 기존 startrun은 건드리지 않음 | 모노레포 전환은 RN bare 프로젝트 구조 변경 비용이 커서 초기 속도에 안 맞음. 공유 도메인 함수(페이스 계산 등 5개 내외)는 필요시 양쪽에 복제 — 함수가 작고 안정적이라 드리프트 위험 낮음 |
 | 2026-12-10 | 웹 스택: Next.js(App Router) + TypeScript + Supabase(Auth/Postgres/RLS) | Auth/DB/RLS를 한 번에 해결, Vercel 배포 간단, 기존 앱이 이미 Supabase(Edge Function)를 쓰고 있어 계정·인프라 재사용 가능 |
+| 2026-12-10 | GitHub `bakkunbb/startrun-admin` 저장소를 private으로 생성 | 실제 멤버 데이터를 다루는 프로젝트라 기존 startrun(public 포트폴리오)과 달리 비공개로 시작 |
+| 2026-12-10 | Supabase 프로젝트를 기존 startrun과 **별도로** 새로 생성 (project ref `uoptknpjuwzidcdlscrk`, org `bakkunbb`, 리전 ap-northeast-2/Seoul) | 실제 클럽 멤버 데이터를 기존 포트폴리오 앱(스크린샷 추출용 Edge Function)의 프로젝트와 섞지 않기 위함. 계정(org)은 공유, 프로젝트는 분리 |
 
 ## 보류 중
 
