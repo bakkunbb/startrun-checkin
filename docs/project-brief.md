@@ -84,7 +84,7 @@ StartRun은 실제로 활동 중인 러닝 크루. **화/목/토 주 3회** 모�
 - `session_group_plans` — 세션 × 그룹별 실제 훈련 내용. 체크인한 본인 그룹만 조회 가능
 - `rsvps` — 멤버 ↔ 세션, 참여 의사 (`going`/`not_going`). 생성 시 정회원 여부 체크
 - `attendances` — QR 체크인으로 기록되는 실제 출석. RSVP와는 별개
-- `activities` / `activity_segments` — 기존 앱 스키마를 서버로 옮긴 것 + `member_id` (아직 미착수)
+- `activities` / `activity_segments` — 기존 앱 스키마를 서버로 옮긴 것 + `member_id`. `id`는 uuid가 아니라 앱의 로컬 id(`act_...` 텍스트)를 그대로 재사용 — 동기화 단순화. 기록은 멤버끼리 서로 공유(전체 조회 가능)
 
 ## 열린 질문
 
