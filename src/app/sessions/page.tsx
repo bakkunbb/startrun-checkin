@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { formatSessionTime } from "@/lib/format";
 import { logout } from "../login/actions";
 import { RsvpButton } from "./RsvpButton";
 
@@ -7,16 +9,6 @@ const GRADE_LABEL: Record<string, string> = {
   associate: "준회원",
   active: "정회원",
 };
-
-function formatSessionTime(startsAt: string) {
-  return new Intl.DateTimeFormat("ko-KR", {
-    month: "long",
-    day: "numeric",
-    weekday: "short",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(startsAt));
-}
 
 export default async function SessionsPage() {
   const supabase = await createClient();
@@ -55,14 +47,24 @@ export default async function SessionsPage() {
             )}
           </p>
         </div>
-        <form action={logout}>
-          <button
-            type="submit"
-            className="text-sm text-zinc-500 underline hover:text-zinc-700"
-          >
-            로그아웃
-          </button>
-        </form>
+        <div className="flex items-center gap-4">
+          {profile?.role === "staff" && (
+            <Link
+              href="/admin/sessions"
+              className="text-sm text-zinc-500 underline hover:text-zinc-700"
+            >
+              운영진 화면
+            </Link>
+          )}
+          <form action={logout}>
+            <button
+              type="submit"
+              className="text-sm text-zinc-500 underline hover:text-zinc-700"
+            >
+              로그아웃
+            </button>
+          </form>
+        </div>
       </header>
 
       {!canRsvp && (
