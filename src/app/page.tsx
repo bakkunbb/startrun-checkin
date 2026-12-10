@@ -5,5 +5,15 @@ export default async function Home() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
 
-  redirect(data.user ? "/sessions" : "/login");
+  if (!data.user) {
+    redirect("/login");
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", data.user.id)
+    .single();
+
+  redirect(profile?.role === "staff" ? "/admin/sessions" : "/sessions");
 }

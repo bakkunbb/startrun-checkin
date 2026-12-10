@@ -1,5 +1,6 @@
 "use server";
 
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
@@ -24,11 +25,11 @@ export async function createSession(formData: FormData) {
   });
 
   if (error) {
-    if (error.code === "42501") {
-      throw new Error("운영진만 일정을 등록할 수 있습니다");
-    }
-    throw new Error(error.message);
+    const message =
+      error.code === "42501" ? "운영진만 일정을 등록할 수 있습니다" : error.message;
+    redirect(`/admin/sessions/new?error=${encodeURIComponent(message)}`);
   }
 
   revalidatePath("/admin/sessions");
+  redirect("/admin/sessions");
 }
