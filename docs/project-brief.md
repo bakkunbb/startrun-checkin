@@ -86,7 +86,7 @@ StartRun은 실제로 활동 중인 러닝 크루. **화/목/토 주 3회** 모�
 
 ## 데이터 모델 (목표 상태)
 
-멀티테넌트 없음(StartRun 단일 클럽). **현재 Supabase 스키마는 12/10 초안 기준이라 아래와 다르다** — 다음 단계에서 한 번에 맞춘다.
+멀티테넌트 없음(StartRun 단일 클럽). 12/11에 아래 구조로 원격 DB에 적용했다. 상세와 권한 표는 [schema-plan.md](schema-plan.md). 정회원 여부는 컬럼이 아니라 이번 분기 승인된 회비로 계산하고, 추가 내용은 `session_details`로 분리했다(공개 범위가 달라서).
 
 - `profiles` — `auth.users` 1:1. 실명, 역할, 등급, `group_id`, `pb_10k_seconds`/`pb_half_seconds`/`pb_full_seconds`(nullable)
 - `groups` — 그룹명, 10km 기준 기록(상한, nullable=제한 없음), 정렬 순서

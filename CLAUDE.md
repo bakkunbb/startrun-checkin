@@ -14,17 +14,17 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 
 - **기획·화면 구성 완료** (Claude Artifacts 프로토타입): https://claude.ai/artifact/7s2FF1hQpCKPNr9swY1d1N — 페이지 3개(회원 / 운영진 모바일 / 운영진 데스크톱). 화면별 기능과 규칙은 [docs/project-brief.md](docs/project-brief.md).
 - **코드**: Next.js(App Router) + TypeScript + Tailwind + Supabase. 로그인·가입, 멤버 훈련 일정+RSVP, 운영진 일정 목록·등록·참석자 명단까지 12/10 초안 기준으로 구현되어 있음. **프로토타입 이전의 디자인·흐름이라 다시 맞춰야 함.**
-- **DB**: Supabase 원격 프로젝트에 12/10 초안 마이그레이션(`supabase/migrations/`) 적용됨. 이후 결정(훈련 분류, 그룹 기준 기록, 회비 승인 상태, RSVP 단순화, 기록 업로드 구조 등)은 **아직 스키마 미반영**. 목표 상태는 project-brief의 "데이터 모델".
+- **DB**: 프로토타입 기준 스키마로 다시 만들어 원격에 적용 완료(12/11, 마이그레이션 3개). 설계와 권한 표는 [docs/schema-plan.md](docs/schema-plan.md). `src/lib/supabase/database.types.ts`는 새 스키마로 재생성됨 → **기존 화면 코드는 옛 스키마 기준이라 타입 오류가 남아 있음**(화면 재구현에서 해결).
 - GitHub private 저장소 `startrun-admin`.
 
 ## 다음 단계
 
-1. 스키마 변경안을 사용자에게 보여주고 확인받은 뒤 마이그레이션 적용
-2. Next.js 화면을 프로토타입에 맞춰 단위별로 다시 구현 (그린 톤, 큰 글씨, 회원 하단 탭)
-3. 기록 업로드(스크린샷 Storage, Suunto JSON 파싱) → Garmin 연동은 그다음
+1. Next.js 화면을 프로토타입에 맞춰 단위별로 다시 구현 (그린 톤, 큰 글씨, 회원 하단 탭)
+2. 기록 업로드(스크린샷 Storage, Suunto JSON 파싱) → Garmin 연동은 그다음
 
 ## 문서
 
 - [docs/project-brief.md](docs/project-brief.md) — 현재 기준 기획: 목표, 프로토타입, 역할·권한, 화면별 기능, 규칙, 목표 데이터 모델, 열린 질문
 - [docs/decisions.md](docs/decisions.md) — 결정 로그 (이유·번복 이력 포함)
+- [docs/schema-plan.md](docs/schema-plan.md) — 스키마 설계: 테이블별 상세, 누가 무엇을 보는지(RLS) 표
 - [docs/startrun-app-analysis.md](docs/startrun-app-analysis.md) — 기존 StartRun 앱 구조 분석 (앱 연동 시 참고)
