@@ -28,3 +28,39 @@ export function groupFor10k(groups: GroupThreshold[], seconds: number | null): s
   const hit = sorted.find((g) => g.max_10k_s != null && seconds < g.max_10k_s);
   return (hit ?? sorted.find((g) => g.max_10k_s == null))?.name ?? null;
 }
+
+/** 초 → 입력칸 값 { h, m, s } (빈 기록이면 빈 칸) */
+export function secondsToParts(total: number | null | undefined) {
+  if (total == null) return { h: "", m: "", s: "" };
+  return {
+    h: total >= 3600 ? String(Math.floor(total / 3600)) : "",
+    m: String(Math.floor((total % 3600) / 60)),
+    s: String(total % 60),
+  };
+}
+
+// 사람이 낼 수 있는 기록 범위 (초). 오타 방지용
+export const RECORD_KINDS = {
+  k10: { label: "10km", min: 20 * 60, max: 3 * 3600 },
+  half: { label: "하프", min: 50 * 60, max: 6 * 3600 },
+  full: { label: "풀코스", min: 110 * 60, max: 8 * 3600 },
+} as const;
+export type RecordKind = keyof typeof RECORD_KINDS;
+
+/**
+ * 폼에서 10km·하프·풀코스 기록(`k10_h` 등)을 읽어 초로. 비어 있으면 null.
+ * 형식·범위가 틀리면 error 문장을 돌려준다.
+ */
+export function readRecords(get: (key: string) => string):
+  | { records: Record<RecordKind, number | null>; error?: undefined }
+  | { error: string; records?: undefined } {
+  const records = {} as Record<RecordKind, number | null>;
+  for (const kind of Object.keys(RECORD_KINDS) as RecordKind[]) {
+    const r = RECORD_KINDS[kind];
+    const v = partsToSeconds(get(`${kind}_h`), get(`${kind}_m`), get(`${kind}_s`));
+    if (v != null && Number.isNaN(v)) return { error: `${r.label} 기록의 숫자를 다시 확인해 주세요. (분·초는 0~59)` };
+    if (v != null && (v < r.min || v > r.max)) return { error: `${r.label} 기록이 너무 빠르거나 느려요. 다시 확인해 주세요.` };
+    records[kind] = v;
+  }
+  return { records };
+}

@@ -4,37 +4,16 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorMessage } from "@/lib/auth-errors";
-import { partsToSeconds } from "@/lib/time";
+import { readRecords } from "@/lib/time";
 
 // 입력값을 그대로 돌려줘서, 오류가 나도 다시 입력하지 않게 한다 (비밀번호 제외)
-export type SignupFields = Record<
-  "name" | "email" | "k10_h" | "k10_m" | "k10_s" | "half_h" | "half_m" | "half_s" | "full_h" | "full_m" | "full_s",
-  string
->;
-export type SignupState = { error?: string; fields?: SignupFields };
+export type SignupState = { error?: string; fields?: Record<string, string> };
 
-// 사람이 낼 수 있는 기록 범위 (초). 오타 방지용
-const RANGES = {
-  k10: { label: "10km", min: 20 * 60, max: 3 * 3600 },
-  half: { label: "하프", min: 50 * 60, max: 6 * 3600 },
-  full: { label: "풀코스", min: 110 * 60, max: 8 * 3600 },
-} as const;
+const RECORD_KEYS = ["k10", "half", "full"].flatMap((k) => [`${k}_h`, `${k}_m`, `${k}_s`]);
 
 export async function signup(_prev: SignupState, formData: FormData): Promise<SignupState> {
   const get = (k: string) => String(formData.get(k) ?? "").trim();
-  const fields: SignupFields = {
-    name: get("name"),
-    email: get("email"),
-    k10_h: get("k10_h"),
-    k10_m: get("k10_m"),
-    k10_s: get("k10_s"),
-    half_h: get("half_h"),
-    half_m: get("half_m"),
-    half_s: get("half_s"),
-    full_h: get("full_h"),
-    full_m: get("full_m"),
-    full_s: get("full_s"),
-  };
+  const fields = Object.fromEntries(["name", "email", ...RECORD_KEYS].map((k) => [k, get(k)]));
   const password = String(formData.get("password") ?? "");
   const fail = (error: string): SignupState => ({ error, fields });
 
@@ -42,18 +21,9 @@ export async function signup(_prev: SignupState, formData: FormData): Promise<Si
   if (!fields.email) return fail("이메일을 입력해 주세요.");
   if (password.length < 6) return fail("비밀번호는 6자 이상으로 정해주세요.");
 
-  const records = {
-    k10: partsToSeconds(fields.k10_h, fields.k10_m, fields.k10_s),
-    half: partsToSeconds(fields.half_h, fields.half_m, fields.half_s),
-    full: partsToSeconds(fields.full_h, fields.full_m, fields.full_s),
-  };
-  for (const key of ["k10", "half", "full"] as const) {
-    const v = records[key];
-    const r = RANGES[key];
-    if (v == null) continue;
-    if (Number.isNaN(v)) return fail(`${r.label} 기록의 숫자를 다시 확인해 주세요. (분·초는 0~59)`);
-    if (v < r.min || v > r.max) return fail(`${r.label} 기록이 너무 빠르거나 느려요. 다시 확인해 주세요.`);
-  }
+  const parsed = readRecords(get);
+  if (!parsed.records) return fail(parsed.error);
+  const { records } = parsed;
 
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
