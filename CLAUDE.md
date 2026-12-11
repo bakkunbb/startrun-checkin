@@ -16,6 +16,7 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 - **코드**: Next.js(App Router) + TypeScript + Tailwind + Supabase. 로그인·가입, 멤버 훈련 일정+RSVP, 운영진 일정 목록·등록·참석자 명단까지 12/10 초안 기준으로 구현되어 있음. **프로토타입 이전의 디자인·흐름이라 다시 맞춰야 함.**
 - **DB**: 프로토타입 기준 스키마로 다시 만들어 원격에 적용 완료(12/11, 마이그레이션 3개). 설계와 권한 표는 [docs/schema-plan.md](docs/schema-plan.md). `src/lib/supabase/database.types.ts`는 새 스키마로 재생성됨 → **기존 화면 코드는 옛 스키마 기준이라 타입 오류가 남아 있음**(화면 재구현에서 해결).
 - GitHub private 저장소 `startrun-admin`.
+- **시연용 배포**: Vercel `bakkun` 팀의 `startrun-admin` 프로젝트 → https://startrun-admin.vercel.app (지금은 `vercel deploy --prod`로 수동 배포. GitHub 자동 배포는 Vercel GitHub 앱 권한 필요). 데모 계정은 `demo.staff|demo.active|demo.assoc@example.com`
 
 ## 다음 단계
 
