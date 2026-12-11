@@ -41,3 +41,10 @@ export async function requireMember(next?: string) {
   if (!member) redirect(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
   return member;
 }
+
+/** 운영진 전용 화면. 운영진이 아니면 회원 화면으로 */
+export async function requireStaff() {
+  const member = await requireMember();
+  if (!member.isStaff) redirect("/sessions");
+  return member;
+}

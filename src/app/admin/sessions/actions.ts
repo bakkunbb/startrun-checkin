@@ -1,35 +1,80 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { getMember } from "@/lib/member";
+import { kstToIso } from "@/lib/format";
 
-export async function createSession(formData: FormData) {
-  const title = formData.get("title") as string;
-  const location = formData.get("location") as string;
-  const startsAtLocal = formData.get("starts_at") as string; // "YYYY-MM-DDTHH:mm", KST로 간주
+export type SessionFormState = { error?: string };
 
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) {
-    throw new Error("로그인이 필요합니다");
+/**
+ * 훈련 일정 등록·수정 (id가 있으면 수정).
+ * 기본 정보 → 추가 내용(session_details) → 그룹별 값(session_group_values) 순서로 저장.
+ * 등록이 끝나면 체크인 QR 화면으로, 수정이 끝나면 목록으로.
+ */
+export async function saveSession(_prev: SessionFormState, formData: FormData): Promise<SessionFormState> {
+  const member = await getMember();
+  if (!member?.isStaff) return { error: "운영진만 할 수 있어요." };
+  const { supabase, userId } = member;
+
+  const get = (k: string) => String(formData.get(k) ?? "").trim();
+  const id = get("id");
+  const date = get("date");
+  const time = get("time");
+  const title = get("title");
+  const location = get("location");
+  const categoryId = get("category_id");
+  const details = get("details");
+  const useGroupValues = formData.get("use_group_values") === "on";
+
+  if (!title) return { error: "기본 타이틀을 입력해 주세요." };
+  if (!categoryId) return { error: "훈련 분류를 골라주세요." };
+  if (!date || !time) return { error: "날짜와 시간을 입력해 주세요." };
+  if (!location) return { error: "장소를 입력해 주세요." };
+  const startsAt = kstToIso(date, time);
+  if (Number.isNaN(Date.parse(startsAt))) return { error: "날짜와 시간을 다시 확인해 주세요." };
+
+  const base = { title, location, starts_at: startsAt, category_id: categoryId };
+  let sessionId = id;
+
+  if (id) {
+    // 취소 토글: 켜져 있으면 처음 취소한 시각을 유지, 꺼지면 복구
+    const { data: cur } = await supabase.from("training_sessions").select("cancelled_at").eq("id", id).single();
+    const cancelled = formData.get("cancelled") === "on";
+    const { error } = await supabase
+      .from("training_sessions")
+      .update({ ...base, cancelled_at: cancelled ? (cur?.cancelled_at ?? new Date().toISOString()) : null })
+      .eq("id", id);
+    if (error) return { error: "저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요." };
+  } else {
+    const { data, error } = await supabase
+      .from("training_sessions")
+      .insert({ ...base, created_by: userId })
+      .select("id")
+      .single();
+    if (error || !data) return { error: "등록하지 못했어요. 잠시 뒤에 다시 시도해 주세요." };
+    sessionId = data.id;
   }
 
-  const startsAt = new Date(`${startsAtLocal}:00+09:00`).toISOString();
+  // 추가 내용: 비우면 지운다
+  const detailRes = details
+    ? await supabase.from("session_details").upsert({ session_id: sessionId, details })
+    : await supabase.from("session_details").delete().eq("session_id", sessionId);
 
-  const { error } = await supabase.from("training_sessions").insert({
-    title,
-    location,
-    starts_at: startsAt,
-    created_by: data.user.id,
-  });
+  // 그룹별 값: 통째로 다시 쓴다 (토글이 꺼져 있으면 모두 지움)
+  const values = useGroupValues
+    ? [...formData.entries()]
+        .filter(([k, v]) => k.startsWith("gv_") && String(v).trim())
+        .map(([k, v]) => ({ session_id: sessionId, group_id: k.slice(3), value: String(v).trim() }))
+    : [];
+  const delRes = await supabase.from("session_group_values").delete().eq("session_id", sessionId);
+  const insRes = values.length ? await supabase.from("session_group_values").insert(values) : { error: null };
 
-  if (error) {
-    const message =
-      error.code === "42501" ? "운영진만 일정을 등록할 수 있습니다" : error.message;
-    redirect(`/admin/sessions/new?error=${encodeURIComponent(message)}`);
+  if (detailRes.error || delRes.error || insRes.error) {
+    return { error: "기본 정보는 저장됐지만 추가 내용이나 그룹별 값을 저장하지 못했어요. 다시 저장해 주세요." };
   }
 
   revalidatePath("/admin/sessions");
-  redirect("/admin/sessions");
+  revalidatePath("/sessions");
+  redirect(id ? "/admin/sessions" : `/admin/sessions/${sessionId}/qr`);
 }

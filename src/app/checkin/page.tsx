@@ -17,6 +17,10 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
     redirect(`/login?next=${encodeURIComponent(back)}`);
   }
 
+  if (member.isStaff) {
+    return <Result ok={false} title="운영진 계정은 체크인하지 않아요" message="훈련에 참여하려면 개인 회원 계정으로 로그인해 주세요." home="/admin/sessions" />;
+  }
+
   if (!sessionId || !token) {
     return <Result ok={false} title="QR 코드를 다시 확인해 주세요" message="체크인 주소가 올바르지 않아요." />;
   }
@@ -69,7 +73,7 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
   );
 }
 
-function Result({ ok, title, message, children }: { ok: boolean; title: string; message: string; children?: React.ReactNode }) {
+function Result({ ok, title, message, children, home = "/sessions" }: { ok: boolean; title: string; message: string; children?: React.ReactNode; home?: string }) {
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col items-center justify-center px-6 py-12 text-center">
       <Logo size={72} />
@@ -81,7 +85,7 @@ function Result({ ok, title, message, children }: { ok: boolean; title: string; 
       <h1 className="mt-4 text-[24px] font-black">{title}</h1>
       <p className="mt-1 text-[17px] text-muted">{message}</p>
       {children}
-      <Link href="/sessions" className="mt-8 flex h-14 w-full items-center justify-center rounded-2xl bg-brand text-[17px] font-bold text-white">
+      <Link href={home} className="mt-8 flex h-14 w-full items-center justify-center rounded-2xl bg-brand text-[17px] font-bold text-white">
         훈련 화면으로
       </Link>
     </main>

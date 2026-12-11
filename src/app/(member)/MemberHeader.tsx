@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Logo } from "@/components/ui";
 import type { MemberContext } from "@/lib/member";
 
@@ -15,11 +14,6 @@ export function MemberHeader({ title, member }: { title: string; member: NonNull
           </p>
         </div>
       </div>
-      {member.isStaff && (
-        <Link href="/admin/sessions" className="shrink-0 rounded-xl bg-brand-soft px-3 py-2 text-[14px] font-bold text-brand">
-          운영진 화면
-        </Link>
-      )}
     </header>
   );
 }
