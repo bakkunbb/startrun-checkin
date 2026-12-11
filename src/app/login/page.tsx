@@ -8,6 +8,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const message = typeof params.message === "string" ? params.message : undefined;
   const error = typeof params.error === "string" ? params.error : undefined;
+  const next = typeof params.next === "string" ? params.next : undefined;
 
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center gap-8 px-6 py-12">
@@ -18,7 +19,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {message && <Notice tone="success">{message}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
 
-      <LoginForm />
+      <LoginForm next={next} />
 
       <p className="text-center text-[15px] text-muted">
         아직 회원이 아니신가요?{" "}

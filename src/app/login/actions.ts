@@ -21,8 +21,9 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return { error: authErrorMessage(error), email };
   }
 
-  // 역할에 따라 첫 화면을 나누는 건 루트(/)가 담당
-  redirect("/");
+  // QR 체크인처럼 로그인 전에 열려던 주소가 있으면 그리로, 아니면 루트(/)가 역할별로 나눈다
+  const next = String(formData.get("next") ?? "");
+  redirect(next.startsWith("/") && !next.startsWith("//") ? next : "/");
 }
 
 export async function logout() {

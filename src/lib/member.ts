@@ -1,0 +1,43 @@
+import { cache } from "react";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
+export type MemberContext = Awaited<ReturnType<typeof loadMember>>;
+
+async function loadMember() {
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  const user = userData.user;
+  if (!user) return null;
+
+  const [{ data: profile }, { data: isActive }] = await Promise.all([
+    supabase.from("profiles").select("id, name, role, group_id, groups(name)").eq("id", user.id).single(),
+    supabase.rpc("is_active_member"),
+  ]);
+  if (!profile) return null;
+
+  const isStaff = profile.role === "staff";
+  return {
+    supabase,
+    userId: user.id,
+    email: user.email ?? "",
+    name: profile.name,
+    groupId: profile.group_id,
+    groupName: profile.groups?.name ?? null,
+    isStaff,
+    isActive: isActive === true,
+    /** 훈련 내용·참석·체크인을 쓸 수 있는지 (정회원 또는 운영진) */
+    canTrain: isStaff || isActive === true,
+    gradeLabel: isStaff ? "운영진" : isActive ? "정회원" : "준회원",
+  };
+}
+
+/** 한 요청 안에서는 한 번만 읽는다 */
+export const getMember = cache(loadMember);
+
+/** 로그인한 회원 정보. 로그인 안 했으면 로그인 화면으로 */
+export async function requireMember(next?: string) {
+  const member = await getMember();
+  if (!member) redirect(next ? `/login?next=${encodeURIComponent(next)}` : "/login");
+  return member;
+}

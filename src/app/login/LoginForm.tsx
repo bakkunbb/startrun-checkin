@@ -5,11 +5,12 @@ import { login, type LoginState } from "./actions";
 import { Field, Notice, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string }) {
   const [state, action] = useActionState<LoginState, FormData>(login, {});
 
   return (
     <form action={action} className="flex flex-col gap-4">
+      {next && <input type="hidden" name="next" value={next} />}
       {state.error && <Notice tone="error">{state.error}</Notice>}
       <Field label="이메일" htmlFor="email">
         <TextInput
