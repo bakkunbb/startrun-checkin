@@ -2,28 +2,27 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { authErrorMessage } from "@/lib/auth-errors";
 
-export async function login(formData: FormData) {
-  const email = formData.get("email") as string;
-  const password = formData.get("password") as string;
+export type LoginState = { error?: string; email?: string };
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  });
+export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const email = String(formData.get("email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
 
-  if (error || !data.user) {
-    redirect(`/login?error=${encodeURIComponent(error?.message ?? "로그인에 실패했습니다")}`);
+  if (!email || !password) {
+    return { error: "이메일과 비밀번호를 입력해 주세요.", email };
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", data.user.id)
-    .single();
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
 
-  redirect(profile?.role === "staff" ? "/admin/sessions" : "/sessions");
+  if (error) {
+    return { error: authErrorMessage(error), email };
+  }
+
+  // 역할에 따라 첫 화면을 나누는 건 루트(/)가 담당
+  redirect("/");
 }
 
 export async function logout() {

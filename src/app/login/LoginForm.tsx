@@ -1,0 +1,32 @@
+"use client";
+
+import { useActionState } from "react";
+import { login, type LoginState } from "./actions";
+import { Field, Notice, TextInput } from "@/components/ui";
+import { SubmitButton } from "@/components/SubmitButton";
+
+export function LoginForm() {
+  const [state, action] = useActionState<LoginState, FormData>(login, {});
+
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      {state.error && <Notice tone="error">{state.error}</Notice>}
+      <Field label="이메일" htmlFor="email">
+        <TextInput
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          defaultValue={state.email}
+        />
+      </Field>
+      <Field label="비밀번호" htmlFor="password">
+        <TextInput id="password" name="password" type="password" autoComplete="current-password" required />
+      </Field>
+      <div className="mt-2">
+        <SubmitButton pendingText="로그인 중…">로그인</SubmitButton>
+      </div>
+    </form>
+  );
+}
