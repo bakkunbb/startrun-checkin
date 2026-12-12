@@ -10,5 +10,5 @@ export function DayTile({ month, day, weekday, dim }: { month: number; day: numb
 
 /** 목록 안에서 월이 바뀌는 지점의 머리글 행. 첫 번째가 아니면 위에 구분선을 긋는다 */
 export function MonthHeader({ month, first }: { month: number; first: boolean }) {
-  return <li className={`border-b border-line-soft pb-2.5 pt-4 text-caption font-strong text-muted ${first ? "" : "-mt-px border-t border-line"}`}>{month}월</li>;
+  return <li className={`border-b border-line-soft pb-2.5 pt-3 text-caption font-strong text-muted ${first ? "" : "-mt-px border-t border-line"}`}>{month}월</li>;
 }
