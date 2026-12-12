@@ -223,7 +223,7 @@ function Thumb({ src, label, onOpen, onRemove, disabled }: { src: string; label:
         onClick={onRemove}
         disabled={disabled}
         aria-label={`${label} 빼기`}
-        className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full text-white"
+        className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full text-white"
       >
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink/75" aria-hidden>
           ✕

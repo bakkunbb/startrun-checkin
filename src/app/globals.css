@@ -55,3 +55,18 @@ body {
   font-size: 0.9375rem;
   line-height: 1.55;
 }
+
+/* 키보드로 이동할 때 현재 위치를 보여 준다 (마우스·터치 클릭에는 나타나지 않음) */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

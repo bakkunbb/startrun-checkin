@@ -78,7 +78,7 @@ export function GoingToggle({ sessionId, going, variant }: { sessionId: string; 
     });
   }
 
-  const size = variant === "full" ? "mt-4 h-12 w-full text-body" : "h-10 w-16 text-caption";
+  const size = variant === "full" ? "mt-4 h-12 w-full text-body" : "h-11 w-16 text-caption";
   const tone = optimistic
     ? "border-brand-soft bg-brand-soft text-brand"
     : variant === "full"

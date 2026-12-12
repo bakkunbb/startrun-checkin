@@ -18,7 +18,7 @@ export function TimeBox({ name, unit, label, defaultValue, onChange }: {
         maxLength={2}
         defaultValue={defaultValue}
         onChange={(e) => onChange?.(e.target.value)}
-        className="h-12 w-16 rounded-card border border-line bg-card text-center text-body outline-none focus:border-brand"
+        className="h-12 w-16 rounded-card border border-line bg-card text-center text-body focus:border-brand"
       />
       <span className="text-body text-muted">{unit}</span>
     </span>

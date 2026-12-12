@@ -62,7 +62,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
               defaultValue={q}
               placeholder="이름 검색"
               aria-label="이름 검색"
-              className="h-11 w-full min-w-0 rounded-card border border-line bg-card px-4 text-body outline-none focus:border-brand lg:w-56"
+              className="h-11 w-full min-w-0 rounded-card border border-line bg-card px-4 text-body focus:border-brand lg:w-56"
             />
             <button type="submit" className="h-11 shrink-0 rounded-card bg-ink px-4 text-body font-strong text-white">찾기</button>
           </form>

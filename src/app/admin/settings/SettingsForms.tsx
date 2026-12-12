@@ -5,7 +5,7 @@ import { Notice } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { saveCategories, saveGroups, type SettingsState } from "./actions";
 
-const INPUT = "h-12 min-w-0 rounded-card border border-line bg-card px-3 text-title outline-none focus:border-brand";
+const INPUT = "h-12 min-w-0 rounded-card border border-line bg-card px-3 text-title focus:border-brand";
 
 function RemoveButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (

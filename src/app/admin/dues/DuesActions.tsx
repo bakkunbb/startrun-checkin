@@ -51,7 +51,7 @@ export function PendingActions({ id, name }: { id: string; name: string }) {
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="예: 입금 내역이 확인되지 않아요"
-          className="mt-2 h-12 w-full rounded-card border border-line bg-card px-4 text-body outline-none focus:border-brand"
+          className="mt-2 h-12 w-full rounded-card border border-line bg-card px-4 text-body focus:border-brand"
         />
         <button type="button" onClick={() => run("rejected")} className="mt-4 h-12 w-full rounded-card bg-danger-ink text-body font-strong text-white">
           반려하기
