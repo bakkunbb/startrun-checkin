@@ -10,7 +10,7 @@ export default async function MemberLayout({ children }: LayoutProps<"/">) {
 
   return (
     <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col">
-      <div className="flex flex-1 flex-col pb-28">{children}</div>
+      <div className="flex flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))]">{children}</div>
       <BottomTabs />
     </div>
   );

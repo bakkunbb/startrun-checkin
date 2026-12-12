@@ -17,14 +17,14 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 2. 작성한 뒤 `ui-ux-pro-max`로 접근성과 UX 불편이 없는지 확인한다.
 3. 전체 화면이 끝나면 `web-design-guidelines`로 한 번에 검수한다.
 
-디자인 기준은 정해져 있다. 새 색·글꼴을 만들지 않고 `src/app/globals.css`의 색, 본문 17px, 버튼 56px, 회원 하단 탭 3개 안에서 작업한다. 토큰 자체를 바꿔야 하는 문제(예: 대비 부족)는 사용자에게 먼저 묻는다.
+디자인 기준은 정해져 있다. 새 색·글꼴을 만들지 않고 `src/app/globals.css`의 색과 토큰(글자 13/15/17/24px는 `text-caption/body/title/display`, 굵기 400·`font-strong`(600)·`font-num`(700), 모서리 `rounded-card`, 테두리 1px, 그림자 없음), 버튼 높이 48px(`h-12`), 회원 하단 탭 3개(56px + 안전영역) 안에서 작업한다. 회원 화면에는 상단 이름·등급 줄이 없다(화면 제목은 `sr-only`). 기준 시안: [docs/mockups/refine-all.html](docs/mockups/refine-all.html) 토큰 자체를 바꿔야 하는 문제(예: 대비 부족)는 사용자에게 먼저 묻는다.
 
 ## 현재 상태 (2026-12-12)
 
 - **기획·화면 구성 완료** (Claude Artifacts 프로토타입): https://claude.ai/artifact/7s2FF1hQpCKPNr9swY1d1N — 페이지 3개(회원 / 운영진 모바일 / 운영진 데스크톱). 화면별 기능과 규칙은 [docs/project-brief.md](docs/project-brief.md).
-- **코드**: Next.js(App Router) + TypeScript + Tailwind + Supabase. 프로토타입 기준으로 다시 구현한 로그인·가입, 회원 화면(훈련 탭·QR 체크인·내 정보), 운영진 화면(훈련 일정 등록·수정·취소·QR·참석 명단, 회원 관리, 회비 승인, 그룹·분류 설정)이 있음. 회원 `내 기록` 탭은 "준비 중" 화면뿐.
+- **코드**: Next.js(App Router) + TypeScript + Tailwind + Supabase. 프로토타입 기준으로 다시 구현한 로그인·가입, 회원 화면(훈련 탭·QR 체크인·내 정보), 운영진 화면(훈련 일정 등록·수정·취소·QR·참석 명단, 회원 관리, 회비 승인, 그룹·분류 설정)이 있음. 회원 `내 기록` 탭은 월별 출석 보기까지(기록 올리기는 아직).
 - **DB**: 프로토타입 기준 스키마를 원격에 적용 완료(12/11, 마이그레이션 4개). 설계와 권한 표는 [docs/schema-plan.md](docs/schema-plan.md). `src/lib/supabase/database.types.ts`는 새 스키마로 재생성됨.
-- **훈련 탭 개선안 (시안, 미적용)**: 다음 훈련 1개를 크게(날짜·시간 강조), 이후는 한 줄 목록에 참석 버튼만, QR 체크인 버튼은 체크인 시간(시작 ±1시간)에만, 명단 버튼은 "함께 가는 사람 N명". 사용자의 표현·배치 수정 의견을 받은 뒤 코드와 프로토타입(`project/Sessions.dc.html`)에 적용. 시안: [docs/mockups/training-tab.html](docs/mockups/training-tab.html)
+- **회원 화면 디자인 정리 (12/12 적용, 미커밋·검수 대기)**: 토큰 정리, 상단 줄 삭제, 훈련 탭(다음 훈련 크게 + 한 줄 목록 + 참석 명단), 내 기록 탭(월별 출석·분류별 횟수·출석 목록), 내 정보·로그인·가입·체크인. 운영진 화면은 아직 이전 스타일(공통 컴포넌트·본문 15px만 따라감). 시안: [docs/mockups/refine-all.html](docs/mockups/refine-all.html)
 - GitHub private 저장소 `startrun-admin`.
 - **시연용 배포**: Vercel `bakkun` 팀의 `startrun-admin` 프로젝트 → https://startrun-admin.vercel.app (지금은 `vercel deploy --prod`로 수동 배포. GitHub 자동 배포는 Vercel GitHub 앱 권한 필요). 데모 계정은 `demo.staff|demo.active|demo.assoc@example.com`
 

@@ -18,9 +18,9 @@ export function TimeBox({ name, unit, label, defaultValue, onChange }: {
         maxLength={2}
         defaultValue={defaultValue}
         onChange={(e) => onChange?.(e.target.value)}
-        className="h-14 w-16 rounded-2xl border-[1.5px] border-line bg-card text-center text-[17px] outline-none focus:border-brand"
+        className="h-12 w-16 rounded-card border border-line bg-card text-center text-body outline-none focus:border-brand"
       />
-      <span className="text-[15px] text-muted">{unit}</span>
+      <span className="text-body text-muted">{unit}</span>
     </span>
   );
 }
@@ -34,7 +34,7 @@ export function RecordInput({ prefix, title, values, onChange }: {
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[15px] font-bold text-sub">{title}</span>
+      <span className="text-caption text-sub">{title}</span>
       <div className="flex items-center gap-3">
         <TimeBox name={`${prefix}_h`} unit="시간" label={`${title} 시간`} defaultValue={values?.h} onChange={(v) => onChange?.("h", v)} />
         <TimeBox name={`${prefix}_m`} unit="분" label={`${title} 분`} defaultValue={values?.m} onChange={(v) => onChange?.("m", v)} />

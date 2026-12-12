@@ -37,11 +37,11 @@ export function BottomTabs() {
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-[72px] flex-col items-center justify-center gap-1 text-[14px] font-bold ${
-                  active ? "text-brand" : "text-faint"
+                className={`flex h-14 flex-col items-center justify-center gap-0.5 text-[0.75rem] ${
+                  active ? "font-strong text-brand" : "text-muted"
                 }`}
               >
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   {tab.icon}
                 </svg>
                 {tab.label}

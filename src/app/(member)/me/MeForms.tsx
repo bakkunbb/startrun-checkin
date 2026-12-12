@@ -28,20 +28,20 @@ export function DuesRow({ quarter, label, status, note, canRequest }: {
   };
 
   return (
-    <div className="flex flex-col gap-3 border-b border-line-soft py-4 first:pt-0 last:border-0 last:pb-0">
+    <div className="flex flex-col gap-2.5 border-b border-line-soft py-3.5 first:pt-0 last:border-0 last:pb-0">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[16px] font-bold">{label}</span>
+        <span className="font-strong">{label}</span>
         <StatusBadge status={status} canRequest={canRequest} />
       </div>
 
-      {status === "rejected" && note && <p className="text-[14px] text-muted">반려 사유: {note}</p>}
+      {status === "rejected" && note && <p className="text-caption text-muted">반려 사유: {note}</p>}
 
       {(status === null || status === "rejected") && canRequest && (
         <button
           type="button"
           disabled={pending}
           onClick={() => run(requestDues)}
-          className="h-14 w-full rounded-2xl bg-brand text-[17px] font-bold text-white disabled:opacity-60"
+          className="h-12 w-full rounded-card bg-brand text-body font-strong text-white disabled:opacity-60"
         >
           {pending ? "보내는 중…" : status === "rejected" ? "다시 승인 요청" : "입금했어요 · 승인 요청"}
         </button>
@@ -51,12 +51,12 @@ export function DuesRow({ quarter, label, status, note, canRequest }: {
           type="button"
           disabled={pending}
           onClick={() => run(cancelDuesRequest)}
-          className="self-start text-[14px] font-bold text-muted underline underline-offset-4 disabled:opacity-60"
+          className="self-start py-1 text-caption text-muted underline underline-offset-4 disabled:opacity-60"
         >
           요청 취소
         </button>
       )}
-      {error && <p role="alert" className="text-[14px] text-danger-ink">{error}</p>}
+      {error && <p role="alert" className="text-caption text-danger-ink">{error}</p>}
     </div>
   );
 }
@@ -67,8 +67,8 @@ function StatusBadge({ status, canRequest }: { status: DuesStatus; canRequest: b
     : status === "pending" ? ["승인 대기 중", "bg-warn-bg text-warn-ink"]
     : status === "rejected" ? ["반려됨", "bg-danger-bg text-danger-ink"]
     : canRequest ? ["미등록", "bg-neutral text-muted"]
-    : ["미등록", "bg-neutral text-faint"];
-  return <span className={`shrink-0 rounded-full px-3 py-1 text-[14px] font-bold ${style}`}>{text}</span>;
+    : ["미등록", "bg-neutral text-muted"];
+  return <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-caption ${style}`}>{text}</span>;
 }
 
 type Parts = { h?: string; m?: string; s?: string };
@@ -83,7 +83,7 @@ export function RecordsForm({ initial }: { initial: { k10: Parts; half: Parts; f
       <RecordInput prefix="k10" title="10km" values={initial.k10} />
       <RecordInput prefix="half" title="하프" values={initial.half} />
       <RecordInput prefix="full" title="풀코스" values={initial.full} />
-      <p className="text-[14px] text-muted">기록을 바꿔도 그룹은 그대로예요. 그룹은 운영진이 정해요.</p>
+      <p className="text-caption text-muted">기록을 바꿔도 그룹은 그대로예요. 그룹은 운영진이 정해요.</p>
       <SubmitButton pendingText="저장하는 중…">기록 저장</SubmitButton>
     </form>
   );

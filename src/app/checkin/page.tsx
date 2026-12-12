@@ -49,21 +49,21 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
   return (
     <Result ok title="체크인 완료!" message="출석으로 기록됐어요.">
       {session && (
-        <div className="mt-6 w-full rounded-[18px] border-[1.5px] border-line bg-card p-5 text-left">
-          <p className="text-[15px] text-muted">
+        <div className="mt-6 w-full rounded-card border border-line bg-card p-4 text-left">
+          <p className="text-caption text-muted">
             {formatSessionTime(session.starts_at)} · {session.location}
           </p>
-          <p className="mt-1 text-[19px] font-black">
+          <p className="mt-1 text-title font-strong">
             {session.training_categories?.name && (
-              <span className="mr-2 rounded-full bg-brand-soft px-2.5 py-0.5 align-middle text-[13px] font-bold text-brand">
+              <span className="mr-2 rounded-full bg-brand-soft px-2.5 py-0.5 align-middle text-caption text-brand">
                 {session.training_categories.name}
               </span>
             )}
             {session.title}
           </p>
-          {detail?.details && <p className="mt-3 text-[17px]">{detail.details}</p>}
+          {detail?.details && <p className="mt-3">{detail.details}</p>}
           {myValue && (
-            <p className="mt-2 text-[17px] font-bold text-brand">
+            <p className="mt-2 font-strong text-brand">
               내 그룹({member.groupName}) · {myValue}
             </p>
           )}
@@ -82,10 +82,10 @@ function Result({ ok, title, message, children, home = "/sessions" }: { ok: bool
           {ok ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M12 7v6M12 17h.01" />}
         </svg>
       </div>
-      <h1 className="mt-4 text-[24px] font-black">{title}</h1>
-      <p className="mt-1 text-[17px] text-muted">{message}</p>
+      <h1 className="mt-4 text-display font-strong">{title}</h1>
+      <p className="mt-1 text-body text-muted">{message}</p>
       {children}
-      <Link href={home} className="mt-8 flex h-14 w-full items-center justify-center rounded-2xl bg-brand text-[17px] font-bold text-white">
+      <Link href={home} className="mt-8 flex h-12 w-full items-center justify-center rounded-card bg-brand text-body font-strong text-white">
         훈련 화면으로
       </Link>
     </main>

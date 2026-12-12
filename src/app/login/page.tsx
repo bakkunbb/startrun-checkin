@@ -21,9 +21,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
       <LoginForm next={next} />
 
-      <p className="text-center text-[15px] text-muted">
+      <p className="text-center text-body text-muted">
         아직 회원이 아니신가요?{" "}
-        <Link href="/signup" className="font-bold text-brand underline underline-offset-4">
+        <Link href="/signup" className="font-strong text-brand underline underline-offset-4">
           가입하기
         </Link>
       </p>

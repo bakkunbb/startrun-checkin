@@ -1,4 +1,4 @@
-// 공통 UI 조각. 큰 글씨·큰 버튼 (40~50대 기준)
+// 공통 UI 조각. 토큰은 globals.css 참고
 import Image from "next/image";
 import type { ComponentProps, ReactNode } from "react";
 
@@ -26,10 +26,10 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={htmlFor} className="text-[15px] font-bold text-sub">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={htmlFor} className="text-caption text-sub">
         {label}
-        {hint && <span className="font-normal text-faint"> · {hint}</span>}
+        {hint && <span className="text-muted"> · {hint}</span>}
       </label>
       {children}
     </div>
@@ -40,7 +40,7 @@ export function TextInput(props: ComponentProps<"input">) {
   return (
     <input
       {...props}
-      className={`h-14 w-full rounded-2xl border-[1.5px] border-line bg-card px-4 text-[17px] text-ink outline-none placeholder:text-faint focus:border-brand ${props.className ?? ""}`}
+      className={`h-12 w-full rounded-card border border-line bg-card px-4 text-body text-ink outline-none placeholder:text-faint focus:border-brand ${props.className ?? ""}`}
     />
   );
 }
@@ -49,10 +49,10 @@ export function Notice({ tone, children }: { tone: "error" | "success" | "warn";
   const styles = {
     error: "bg-danger-bg text-danger-ink",
     success: "bg-brand-soft text-brand",
-    warn: "bg-warn-bg text-warn-ink border-[1.5px] border-warn-line",
+    warn: "bg-warn-bg text-warn-ink border border-warn-line",
   }[tone];
   return (
-    <p role={tone === "error" ? "alert" : "status"} className={`rounded-2xl px-4 py-3 text-[15px] leading-snug ${styles}`}>
+    <p role={tone === "error" ? "alert" : "status"} className={`rounded-card px-4 py-3 text-body leading-snug ${styles}`}>
       {children}
     </p>
   );

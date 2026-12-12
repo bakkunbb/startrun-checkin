@@ -28,10 +28,10 @@ export function SignupForm({ groups }: { groups: GroupThreshold[] }) {
         <TextInput id="password" name="password" type="password" autoComplete="new-password" minLength={6} required />
       </Field>
 
-      <section className="mt-2 flex flex-col gap-4 rounded-[18px] border-[1.5px] border-line bg-card p-5">
+      <section className="mt-2 flex flex-col gap-4 rounded-card border border-line bg-card p-4">
         <div>
-          <h2 className="text-[17px] font-bold">달리기 기록 <span className="font-normal text-faint">(선택)</span></h2>
-          <p className="mt-1 text-[14px] text-muted">
+          <h2 className="font-strong">달리기 기록 <span className="font-normal text-muted">(선택)</span></h2>
+          <p className="mt-1 text-caption text-muted">
             10km 기록으로 훈련 그룹이 정해져요.
             <br />
             없으면 비워두세요.
@@ -41,7 +41,7 @@ export function SignupForm({ groups }: { groups: GroupThreshold[] }) {
         <div className="flex flex-col gap-2">
           <RecordInput prefix="k10" title="10km" values={valuesOf("k10")} onChange={(part, v) => setK10((p) => ({ ...p, [part]: v }))} />
           {preview && (
-            <p className="text-[15px] font-bold text-brand" aria-live="polite">
+            <p className="text-body font-strong text-brand" aria-live="polite">
               예상 배정 그룹: {preview}
             </p>
           )}
@@ -49,7 +49,7 @@ export function SignupForm({ groups }: { groups: GroupThreshold[] }) {
         <RecordInput prefix="half" title="하프" values={valuesOf("half")} />
         <RecordInput prefix="full" title="풀코스" values={valuesOf("full")} />
 
-        <p className="text-[14px] text-muted">그룹은 가입 후 운영진이 조정할 수 있어요.</p>
+        <p className="text-caption text-muted">그룹은 가입 후 운영진이 조정할 수 있어요.</p>
       </section>
 
       <div className="mt-2">

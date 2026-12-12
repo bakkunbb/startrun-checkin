@@ -4,7 +4,7 @@ import "./globals.css";
 
 const notoSansKr = Noto_Sans_KR({
   variable: "--font-noto-sans-kr",
-  weight: ["400", "500", "700", "900"],
+  weight: ["400", "600", "700"],
   subsets: ["latin"],
   preload: false,
 });
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#f6f8f3",
+  viewportFit: "cover", // 기기 하단 안전영역(env(safe-area-inset-bottom))을 쓰기 위해
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
