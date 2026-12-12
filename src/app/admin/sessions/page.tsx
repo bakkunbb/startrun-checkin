@@ -21,13 +21,14 @@ export default async function AdminSessionsPage() {
   const sessions = data ?? [];
   const ids = sessions.map((s) => s.id);
 
-  const [{ data: rsvps }, { data: atts }, { data: details }, { data: values }, { data: groups }, { data: profiles }] = await Promise.all([
+  const [{ data: rsvps }, { data: atts }, { data: details }, { data: values }, { data: groups }, { data: profiles }, { data: records }] = await Promise.all([
     supabase.from("rsvps").select("session_id, member_id").in("session_id", ids),
     supabase.from("attendances").select("session_id, member_id").in("session_id", ids),
     supabase.from("session_details").select("session_id, details").in("session_id", ids),
     supabase.from("session_group_values").select("session_id, group_id, value").in("session_id", ids),
     supabase.from("groups").select("id, name").order("sort_order"),
     supabase.from("profiles").select("id, name, group_id"),
+    supabase.from("activity_records").select("id, session_id, member_id").in("session_id", ids),
   ]);
   const profileOf = new Map((profiles ?? []).map((p) => [p.id, p]));
   const detailOf = new Map((details ?? []).map((d) => [d.session_id, d.details]));
@@ -36,6 +37,8 @@ export default async function AdminSessionsPage() {
     const goingIds = new Set((rsvps ?? []).filter((r) => r.session_id === sessionId).map((r) => r.member_id));
     const inIds = new Set((atts ?? []).filter((a) => a.session_id === sessionId).map((a) => a.member_id));
     const people = [...new Set([...goingIds, ...inIds])].map((id) => ({
+      memberId: id,
+      recordId: (records ?? []).find((x) => x.session_id === sessionId && x.member_id === id)?.id,
       name: profileOf.get(id)?.name ?? "(알 수 없음)",
       groupId: profileOf.get(id)?.group_id ?? null,
       going: goingIds.has(id),
