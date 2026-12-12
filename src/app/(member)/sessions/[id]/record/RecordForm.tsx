@@ -251,7 +251,7 @@ function Viewer({ items, index, onChange, onClose }: { items: { src: string; lab
     box.current?.scrollTo({ top: 0 });
   }, [index]);
 
-  const round = "flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-title font-strong text-ink shadow-none disabled:hidden";
+  const round = "flex h-12 w-12 items-center justify-center rounded-full bg-white/70 text-ink disabled:hidden";
   return (
     <div role="dialog" aria-modal="true" aria-label={item.label} className="fixed inset-0 z-50 bg-ink">
       <div ref={box} className="h-full overflow-y-auto">
@@ -262,18 +262,27 @@ function Viewer({ items, index, onChange, onClose }: { items: { src: string; lab
         {index + 1}/{items.length}
       </span>
       <button type="button" onClick={onClose} aria-label="닫기" className={`${round} absolute right-3 top-[calc(0.5rem+env(safe-area-inset-top))]`}>
-        ✕
+        <Icon d="M6 6l12 12M18 6L6 18" />
       </button>
       {items.length > 1 && (
         <>
           <button type="button" onClick={() => onChange(index - 1)} disabled={index === 0} aria-label="이전 사진" className={`${round} absolute left-3 top-1/2 -translate-y-1/2`}>
-            ‹
+            <Icon d="M14.5 5.5L8 12l6.5 6.5" />
           </button>
           <button type="button" onClick={() => onChange(index + 1)} disabled={index === items.length - 1} aria-label="다음 사진" className={`${round} absolute right-3 top-1/2 -translate-y-1/2`}>
-            ›
+            <Icon d="M9.5 5.5L16 12l-6.5 6.5" />
           </button>
         </>
       )}
     </div>
+  );
+}
+
+// 글자(‹ › ✕)는 폰트마다 중심이 어긋나서, 24×24 칸 한가운데에 그린 선으로 쓴다.
+function Icon({ d }: { d: string }) {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
   );
 }
