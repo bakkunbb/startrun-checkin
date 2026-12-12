@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { requireStaff } from "@/lib/member";
 import { kstParts } from "@/lib/format";
+import { DayTile } from "@/components/DayTile";
 import { AdminHeader } from "../AdminHeader";
 import { AdminRoster, type AdminRosterGroup } from "./AdminRoster";
 
@@ -116,13 +117,7 @@ export default async function AdminSessionsPage() {
       <li
         className="flex gap-3 border-b border-line-soft py-3 last:border-0"
       >
-        <div
-          className={`h-fit w-11 shrink-0 rounded-card py-1.5 text-center leading-tight ${dim ? "bg-neutral" : "bg-brand-soft"}`}
-          aria-label={`${p.m}월 ${p.d}일 ${p.weekday}요일`}
-        >
-          <p className={`text-title font-strong ${dim ? "text-muted" : "text-brand"}`}>{p.d}</p>
-          <p className={`text-caption ${dim ? "text-muted" : "text-brand"}`}>{p.weekday}</p>
-        </div>
+        <DayTile month={p.m} day={p.d} weekday={p.weekday} dim={dim} />
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <p className="flex flex-wrap items-center gap-x-2">

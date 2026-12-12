@@ -4,6 +4,7 @@ import { kstParts } from "@/lib/format";
 import { formatDuration } from "@/lib/time";
 import { currentQuarter, quarterLabel } from "@/lib/quarter";
 import { monthRange, pickMonth, quarterOfMonth } from "@/lib/month";
+import { DayTile } from "@/components/DayTile";
 import { MonthPager } from "@/components/MonthPager";
 import { AttendanceSummary } from "@/components/AttendanceSummary";
 import { AdminHeader } from "../../AdminHeader";
@@ -78,10 +79,7 @@ export default async function MemberDetailPage({ params, searchParams }: { param
                 const recordId = recordOf.get(r.id);
                 return (
                   <li key={r.id} className="flex items-center gap-3 border-b border-line-soft py-3 last:border-0">
-                    <div className="w-9 shrink-0 text-center leading-tight" aria-label={`${p.m}월 ${p.d}일 ${p.weekday}요일`}>
-                      <p className="text-title font-strong">{p.d}</p>
-                      <p className="text-caption text-muted">{p.weekday}</p>
-                    </div>
+                    <DayTile month={p.m} day={p.d} weekday={p.weekday} dim />
                     <div className="min-w-0 flex-1">
                       <p className="font-strong">{r.title}</p>
                       <p className="text-caption text-muted">

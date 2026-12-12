@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { DayTile } from "@/components/DayTile";
 import Link from "next/link";
 import { requireMember, type MemberContext } from "@/lib/member";
 import { daysUntil, kstParts } from "@/lib/format";
@@ -113,7 +114,7 @@ async function FullSessions({ member }: { member: NonNullable<MemberContext> }) 
             const p = kstParts(s.starts_at);
             return (
               <li key={s.id} className={ROW}>
-                <DayCell month={p.m} day={p.d} weekday={p.weekday} dim={cancelled} />
+                <DayTile month={p.m} day={p.d} weekday={p.weekday} dim={cancelled} />
                 <div className="min-w-0 flex-1">
                   <p className={`font-strong ${cancelled ? "text-muted line-through" : ""}`}>{s.title}</p>
                   <p className="text-caption text-muted">
@@ -143,7 +144,7 @@ async function FullSessions({ member }: { member: NonNullable<MemberContext> }) 
             const p = kstParts(s.starts_at);
             return (
               <li key={s.id} className={ROW}>
-                <DayCell month={p.m} day={p.d} weekday={p.weekday} dim />
+                <DayTile month={p.m} day={p.d} weekday={p.weekday} dim />
                 <div className="min-w-0 flex-1">
                   <p className={`font-strong ${s.cancelled_at ? "text-muted line-through" : "text-sub"}`}>{s.title}</p>
                   <p className="text-caption text-muted">
@@ -318,7 +319,7 @@ async function AssociateSessions({ member }: { member: NonNullable<MemberContext
             const p = kstParts(s.starts_at!);
             return (
               <li key={s.id} className={ROW}>
-                <DayCell month={p.m} day={p.d} weekday={p.weekday} dim={!!s.cancelled} />
+                <DayTile month={p.m} day={p.d} weekday={p.weekday} dim={!!s.cancelled} />
                 <p className={`flex-1 font-strong ${s.cancelled ? "text-muted line-through" : ""}`}>{p.time}</p>
                 {s.cancelled && <Tag tone="warn">취소됨</Tag>}
               </li>
@@ -334,7 +335,7 @@ async function AssociateSessions({ member }: { member: NonNullable<MemberContext
             const p = kstParts(s.starts_at!);
             return (
               <li key={s.id} className={ROW}>
-                <DayCell month={p.m} day={p.d} weekday={p.weekday} dim />
+                <DayTile month={p.m} day={p.d} weekday={p.weekday} dim />
                 <div className="flex-1">
                   <p className="text-sub">{p.time}</p>
                   {s.location && <p className="text-caption text-muted">{s.location}</p>}
@@ -352,15 +353,6 @@ async function AssociateSessions({ member }: { member: NonNullable<MemberContext
 
 const LIST = "rounded-card border border-line bg-card px-4";
 const ROW = "flex items-center gap-3 border-b border-line-soft py-3 last:border-0";
-
-function DayCell({ month, day, weekday, dim }: { month: number; day: number; weekday: string; dim?: boolean }) {
-  return (
-    <div className={`h-fit w-11 shrink-0 rounded-card py-1.5 text-center leading-tight ${dim ? "bg-neutral" : "bg-brand-soft"}`} aria-label={`${month}월 ${day}일 ${weekday}요일`}>
-      <p className={`text-title font-strong ${dim ? "text-muted" : "text-brand"}`}>{day}</p>
-      <p className={`text-caption ${dim ? "text-muted" : "text-brand"}`}>{weekday}</p>
-    </div>
-  );
-}
 
 /** 목록 안에서 월이 바뀌는 지점마다 `12월` 머리글을 넣는다 */
 function MonthList<T extends { id: string }>({ items, startsAt, children }: { items: T[]; startsAt: (item: T) => string | null; children: (item: T) => React.ReactNode }) {

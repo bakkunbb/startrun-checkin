@@ -13,7 +13,7 @@ const MAX_FILES = 5;
 export type ExistingFile = { idx: number; url: string };
 type Added = { key: string; image: PreparedImage; preview: string };
 
-export function RecordForm({ sessionId, userId, recordId, existing }: { sessionId: string; userId: string; recordId: string | null; existing: ExistingFile[] }) {
+export function RecordForm({ sessionId, userId, recordId, existing, returnTo }: { sessionId: string; userId: string; recordId: string | null; existing: ExistingFile[]; returnTo: string }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [kept, setKept] = useState(existing);
@@ -86,7 +86,7 @@ export function RecordForm({ sessionId, userId, recordId, existing }: { sessionI
       const res = await commitScreenshots({ sessionId, recordId: id, add: uploaded, removeIdx });
       if (res.error) throw new Error(res.error);
 
-      router.push("/sessions");
+      router.push(returnTo);
       router.refresh();
     } catch (e) {
       // 올려 둔 파일이 기록에 연결되지 않았으니 치운다
@@ -106,7 +106,7 @@ export function RecordForm({ sessionId, userId, recordId, existing }: { sessionI
       setConfirmDelete(false);
       return;
     }
-    router.push("/sessions");
+    router.push(returnTo);
     router.refresh();
   }
 

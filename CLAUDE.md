@@ -15,7 +15,7 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 
 1. 새 화면이나 큰 UI 변경은 `frontend-design`으로 작성한다.
 2. 작성한 뒤 `ui-ux-pro-max`로 접근성과 UX 불편이 없는지 확인한다.
-3. 전체 화면이 끝나면 `web-design-guidelines`로 한 번에 검수한다.
+2. 전체 화면이 끝나면 `web-design-guidelines`로 한 번에 검수한다.
 
 디자인 기준은 정해져 있다. 새 색·글꼴을 만들지 않고 `src/app/globals.css`의 색과 토큰(글자 13/15/17/24px는 `text-caption/body/title/display`, 굵기 400·`font-strong`(600)·`font-num`(700), 모서리 `rounded-card`, 테두리 1px, 그림자 없음), 버튼 높이 48px(`h-12`), 회원 하단 탭 3개(56px + 안전영역) 안에서 작업한다. 회원 화면에는 상단 이름·등급 줄이 없다(화면 제목은 `sr-only`). 기준 시안: [docs/mockups/refine-all.html](docs/mockups/refine-all.html) 토큰 자체를 바꿔야 하는 문제(예: 대비 부족)는 사용자에게 먼저 묻는다.
 
@@ -30,9 +30,8 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 
 ## 다음 단계
 
-1. 내 기록 탭에서 올린 기록 보기 연결
-2. (후순위) 기록 올리기 2단계: Suunto `.json` 파싱, Garmin 연동
-3. 전체 화면이 끝나면 `web-design-guidelines` 검수 → 실서비스 공개 준비
+1. (후순위) 기록 올리기 2단계: Suunto `.json` 파싱, Garmin 연동
+2. 전체 화면이 끝나면 `web-design-guidelines` 검수 → 실서비스 공개 준비
 
 ## 문서
 

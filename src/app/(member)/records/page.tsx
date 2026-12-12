@@ -1,5 +1,7 @@
 import { requireMember } from "@/lib/member";
 import { kstParts } from "@/lib/format";
+import Link from "next/link";
+import { DayTile } from "@/components/DayTile";
 import { MonthPager } from "@/components/MonthPager";
 import { AttendanceSummary } from "@/components/AttendanceSummary";
 import { monthLabel, monthRange, pickMonth, quarterOfMonth } from "@/lib/month";
@@ -65,6 +67,10 @@ async function MonthRecords({ member, month }: { member: NonNullable<Awaited<Ret
     .map((a) => ({ id: a.session_id, ...a.training_sessions! }))
     .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
   const total = (slots ?? []).length;
+  const { data: records } = rows.length
+    ? await member.supabase.from("activity_records").select("session_id").eq("member_id", member.userId).in("session_id", rows.map((r) => r.id))
+    : { data: [] };
+  const recordedSet = new Set((records ?? []).map((r) => r.session_id));
 
   return (
     <>
@@ -80,10 +86,7 @@ async function MonthRecords({ member, month }: { member: NonNullable<Awaited<Ret
               const p = kstParts(r.starts_at);
               return (
                 <li key={r.id} className="flex items-center gap-3 border-b border-line-soft py-3 last:border-0">
-                  <div className="w-9 shrink-0 text-center leading-tight" aria-label={`${p.m}월 ${p.d}일 ${p.weekday}요일`}>
-                    <p className="text-title font-strong">{p.d}</p>
-                    <p className="text-caption text-muted">{p.weekday}</p>
-                  </div>
+                  <DayTile month={p.m} day={p.d} weekday={p.weekday} dim />
                   <div className="min-w-0 flex-1">
                     <p className="font-strong">{r.title}</p>
                     <p className="text-caption text-muted">
@@ -91,6 +94,11 @@ async function MonthRecords({ member, month }: { member: NonNullable<Awaited<Ret
                       {r.location}
                     </p>
                   </div>
+                  {recordedSet.has(r.id) && (
+                    <Link href={`/sessions/${r.id}/record?back=${encodeURIComponent(`/records?m=${month}`)}`} className="shrink-0 py-2.5 pl-2 text-caption text-muted">
+                      기록 있음 ›
+                    </Link>
+                  )}
                 </li>
               );
             })}
