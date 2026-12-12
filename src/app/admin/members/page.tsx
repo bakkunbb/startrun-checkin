@@ -82,7 +82,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
         <ul className="flex flex-col overflow-hidden rounded-[18px] border-[1.5px] border-line bg-card">
           {shown.map((m) => (
             <li key={m.id} className="flex items-center gap-3 border-b border-line-soft px-4 py-3 last:border-0 lg:px-5">
-              <div className="min-w-0 flex-1">
+              <Link href={`/admin/members/${m.id}`} className="min-w-0 flex-1" aria-label={`${m.name} 기록 보기`}>
                 <p className="flex flex-wrap items-center gap-x-2 text-[17px] font-bold">
                   {m.name}
                   <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${m.active ? "bg-brand-soft text-brand" : "bg-neutral text-muted"}`}>
@@ -94,7 +94,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
                   {m.nextStatus === "approved" && " · 다음 분기 승인됨"}
                   {m.nextStatus === "pending" && " · 다음 분기 승인 대기"}
                 </p>
-              </div>
+              </Link>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <GroupPicker memberId={m.id} memberName={m.name} groupId={m.group_id} groups={groups ?? []} />
               </div>
