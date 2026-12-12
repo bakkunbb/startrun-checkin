@@ -9,19 +9,31 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 - 사용자와는 **한국어**로 소통한다. 커밋 메시지·문서도 한국어 기본 (Conventional Commits + 한국어 본문, 예: `feat(db): ...`).
 - **개발 방식**: 빠른 개발 우선. Claude가 구현하되 단위를 작게 쪼개고, 사용자가 단위마다 검수·이해한 뒤 다음으로 넘어간다. (기존 startrun의 "계약·테스트만 제공, 본문은 사용자가 작성" 방식은 이 프로젝트에서 쓰지 않음)
 - 결정이 생기면 [docs/decisions.md](docs/decisions.md)에 이유와 함께 한 줄 추가한다.
+- advisor 도구가 켜져 있으면(`/advisor`) 방향을 정하기 전, 같은 에러가 두 번 이상 날 때, 작업 완료를 보고하기 전에 호출한다.
 
-## 현재 상태 (2026-12-11)
+## 화면 작업 순서
+
+1. 새 화면이나 큰 UI 변경은 `frontend-design`으로 작성한다.
+2. 작성한 뒤 `ui-ux-pro-max`로 접근성과 UX 불편이 없는지 확인한다.
+3. 전체 화면이 끝나면 `web-design-guidelines`로 한 번에 검수한다.
+
+디자인 기준은 정해져 있다. 새 색·글꼴을 만들지 않고 `src/app/globals.css`의 색, 본문 17px, 버튼 56px, 회원 하단 탭 3개 안에서 작업한다. 토큰 자체를 바꿔야 하는 문제(예: 대비 부족)는 사용자에게 먼저 묻는다.
+
+## 현재 상태 (2026-12-12)
 
 - **기획·화면 구성 완료** (Claude Artifacts 프로토타입): https://claude.ai/artifact/7s2FF1hQpCKPNr9swY1d1N — 페이지 3개(회원 / 운영진 모바일 / 운영진 데스크톱). 화면별 기능과 규칙은 [docs/project-brief.md](docs/project-brief.md).
-- **코드**: Next.js(App Router) + TypeScript + Tailwind + Supabase. 로그인·가입, 멤버 훈련 일정+RSVP, 운영진 일정 목록·등록·참석자 명단까지 12/10 초안 기준으로 구현되어 있음. **프로토타입 이전의 디자인·흐름이라 다시 맞춰야 함.**
-- **DB**: 프로토타입 기준 스키마로 다시 만들어 원격에 적용 완료(12/11, 마이그레이션 3개). 설계와 권한 표는 [docs/schema-plan.md](docs/schema-plan.md). `src/lib/supabase/database.types.ts`는 새 스키마로 재생성됨 → **기존 화면 코드는 옛 스키마 기준이라 타입 오류가 남아 있음**(화면 재구현에서 해결).
+- **코드**: Next.js(App Router) + TypeScript + Tailwind + Supabase. 프로토타입 기준으로 다시 구현한 로그인·가입, 회원 화면(훈련 탭·QR 체크인·내 정보), 운영진 화면(훈련 일정 등록·수정·취소·QR·참석 명단, 회원 관리, 회비 승인, 그룹·분류 설정)이 있음. 회원 `내 기록` 탭은 "준비 중" 화면뿐.
+- **DB**: 프로토타입 기준 스키마를 원격에 적용 완료(12/11, 마이그레이션 4개). 설계와 권한 표는 [docs/schema-plan.md](docs/schema-plan.md). `src/lib/supabase/database.types.ts`는 새 스키마로 재생성됨.
+- **훈련 탭 개선안 (시안, 미적용)**: 다음 훈련 1개를 크게(날짜·시간 강조), 이후는 한 줄 목록에 참석 버튼만, QR 체크인 버튼은 체크인 시간(시작 ±1시간)에만, 명단 버튼은 "함께 가는 사람 N명". 사용자의 표현·배치 수정 의견을 받은 뒤 코드와 프로토타입(`project/Sessions.dc.html`)에 적용. 시안: [docs/mockups/training-tab.html](docs/mockups/training-tab.html)
 - GitHub private 저장소 `startrun-admin`.
 - **시연용 배포**: Vercel `bakkun` 팀의 `startrun-admin` 프로젝트 → https://startrun-admin.vercel.app (지금은 `vercel deploy --prod`로 수동 배포. GitHub 자동 배포는 Vercel GitHub 앱 권한 필요). 데모 계정은 `demo.staff|demo.active|demo.assoc@example.com`
 
 ## 다음 단계
 
-1. Next.js 화면을 프로토타입에 맞춰 단위별로 다시 구현 (그린 톤, 큰 글씨, 회원 하단 탭)
-2. 기록 업로드(스크린샷 Storage, Suunto JSON 파싱) → Garmin 연동은 그다음
+1. 훈련 탭 개선안: 사용자 수정 의견 반영 → 코드·프로토타입 적용
+2. 회원 `내 기록` 탭 (월별 출석·분류별 횟수, 출석한 훈련 목록)
+3. 기록 업로드(스크린샷 Storage, Suunto JSON 파싱) → Garmin 연동은 그다음
+4. 전체 화면이 끝나면 `web-design-guidelines` 검수 → 실서비스 공개 준비
 
 ## 문서
 
