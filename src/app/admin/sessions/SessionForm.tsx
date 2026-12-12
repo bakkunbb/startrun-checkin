@@ -68,7 +68,7 @@ export function SessionForm({ initial, categories, groups }: {
         <TextInput id="details" name="details" placeholder="예: 10set / 회복 200m" defaultValue={initial.details} />
       </Field>
 
-      <section className="flex flex-col gap-4 rounded-card border border-line bg-card p-5">
+      <section className="flex flex-col gap-4 rounded-card border border-line bg-card p-4">
         <label className="flex cursor-pointer items-center justify-between gap-4">
           <span>
             <span className="block text-body font-strong">그룹별 값</span>
@@ -104,7 +104,7 @@ export function SessionForm({ initial, categories, groups }: {
 
       {isEdit && (
         <label
-          className={`flex cursor-pointer items-center justify-between gap-4 rounded-card border p-5 ${
+          className={`flex cursor-pointer items-center justify-between gap-4 rounded-card border p-4 ${
             cancelled ? "border-warn-line bg-warn-bg" : "border-line bg-card"
           }`}
         >

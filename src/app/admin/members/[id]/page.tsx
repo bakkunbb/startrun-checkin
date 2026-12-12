@@ -50,7 +50,7 @@ export default async function MemberDetailPage({ params, searchParams }: { param
   return (
     <>
       <AdminHeader title={profile.name} back="/admin/members" />
-      <main className="flex max-w-2xl flex-col gap-4 px-6 lg:px-10">
+      <main className="flex max-w-2xl flex-col gap-4 px-5 lg:px-10">
         <section className="flex flex-col gap-1 rounded-card border border-line bg-card p-4">
           <p className="flex flex-wrap items-center gap-x-2">
             <span className={`rounded-full px-2 py-0.5 text-caption ${activeNow ? "bg-brand-soft text-brand" : "bg-neutral text-muted"}`}>{activeNow ? "정회원" : "준회원"}</span>

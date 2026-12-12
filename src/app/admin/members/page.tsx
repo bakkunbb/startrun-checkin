@@ -39,7 +39,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
   return (
     <>
       <AdminHeader title="멤버 관리" />
-      <main className="flex flex-col gap-4 px-6 lg:px-10">
+      <main className="flex flex-col gap-4 px-5 lg:px-10">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <nav aria-label="등급으로 거르기" className="flex gap-2">
             {FILTERS.map((f) => (

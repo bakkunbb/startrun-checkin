@@ -15,8 +15,8 @@ export default async function SettingsPage() {
   return (
     <>
       <AdminHeader title="그룹 · 분류 설정" back="/admin/members" />
-      <main className="grid grid-cols-1 gap-6 px-6 lg:grid-cols-2 lg:items-start lg:px-10">
-        <section className="rounded-card border border-line bg-card p-5">
+      <main className="grid grid-cols-1 gap-6 px-5 lg:grid-cols-2 lg:items-start lg:px-10">
+        <section className="rounded-card border border-line bg-card p-4">
           <h2 className="text-title font-strong">그룹</h2>
           <p className="mb-4 mt-1 text-caption text-muted">가입할 때 10km 기록으로 자동 배정돼요.</p>
           <GroupsForm
@@ -30,7 +30,7 @@ export default async function SettingsPage() {
             }))}
           />
         </section>
-        <section className="rounded-card border border-line bg-card p-5">
+        <section className="rounded-card border border-line bg-card p-4">
           <h2 className="text-title font-strong">훈련 분류</h2>
           <p className="mb-4 mt-1 text-caption text-muted">일정 등록 때 고르고, 멤버의 내 기록에서 분류별 횟수로 쓰여요.</p>
           <CategoriesForm

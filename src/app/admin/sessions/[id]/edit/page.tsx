@@ -21,7 +21,7 @@ export default async function EditSessionPage({ params }: PageProps<"/admin/sess
   return (
     <>
       <AdminHeader title="훈련 일정 수정" back="/admin/sessions" />
-      <main className="w-full max-w-[640px] px-6 lg:px-10">
+      <main className="w-full max-w-[640px] px-5 lg:px-10">
         <SessionForm
           categories={categories}
           groups={groups}

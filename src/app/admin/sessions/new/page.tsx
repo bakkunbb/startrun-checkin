@@ -12,7 +12,7 @@ export default async function NewSessionPage() {
   return (
     <>
       <AdminHeader title="새 훈련 일정" back="/admin/sessions" />
-      <main className="w-full max-w-[640px] px-6 lg:px-10">
+      <main className="w-full max-w-[640px] px-5 lg:px-10">
         <SessionForm
           categories={categories}
           groups={groups}

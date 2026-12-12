@@ -29,7 +29,7 @@ export default async function DuesPage() {
   return (
     <>
       <AdminHeader title="회비 승인" />
-      <main className="flex flex-col gap-4 px-6 lg:px-10">
+      <main className="flex flex-col gap-4 px-5 lg:px-10">
         <p className="text-caption text-muted">입금 내역을 확인하고 승인해 주세요. 승인하면 그 분기에 바로 정회원이 돼요.</p>
 
         <h2 className="text-title font-strong">승인 대기 {waiting?.length ?? 0}건</h2>
@@ -38,7 +38,7 @@ export default async function DuesPage() {
         )}
         <ul className="flex flex-col gap-3">
           {waiting?.map((d) => (
-            <li key={d.id} className="flex flex-col gap-3 rounded-card border border-line bg-card p-5 lg:flex-row lg:items-center lg:justify-between">
+            <li key={d.id} className="flex flex-col gap-3 rounded-card border border-line bg-card p-4 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <p className="text-title font-strong">
                   {d.profiles?.name}

@@ -18,12 +18,12 @@ export function AdminRoster({ going, checkedIn, groups }: { going: number; check
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-12 w-full basis-full items-center justify-between rounded-card bg-canvas px-4 text-body font-strong text-brand"
+        className="flex h-11 items-center gap-1 rounded-card border border-line bg-card px-4 text-caption font-strong text-brand"
       >
         <span>
           참석 ({going}) <span className="font-normal text-muted">· 체크인 {checkedIn}</span>
         </span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title="참석 명단">
         <p className="mb-2 text-caption text-muted">
