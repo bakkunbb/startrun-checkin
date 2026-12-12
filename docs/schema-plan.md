@@ -73,7 +73,7 @@
 
 ### activity_record_files (새로)
 - `record_id`, `idx`(1~5), `storage_path`
-- 파일은 Storage 비공개 버킷 `activity-screenshots`에 `<member_id>/<record_id>/<idx>.jpg`로 저장. 본인과 운영진만 열람.
+- 파일은 Storage 비공개 버킷 `activity-screenshots`에 `<member_id>/<record_id>/<idx>-<타임스탬프>.<확장자>`로 저장(같은 순번을 지우고 다시 올려도 경로가 겹치지 않게). 본인과 운영진만 열람.
 
 ## 누가 무엇을 볼 수 있나 (RLS)
 

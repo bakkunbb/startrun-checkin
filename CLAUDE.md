@@ -22,7 +22,7 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 ## 현재 상태 (2026-12-12)
 
 - **기획·화면 구성 완료** (Claude Artifacts 프로토타입): https://claude.ai/artifact/7s2FF1hQpCKPNr9swY1d1N — 페이지 3개(회원 / 운영진 모바일 / 운영진 데스크톱). 화면별 기능과 규칙은 [docs/project-brief.md](docs/project-brief.md).
-- **코드**: Next.js(App Router) + TypeScript + Tailwind + Supabase. 프로토타입 기준으로 다시 구현한 로그인·가입, 회원 화면(훈련 탭·QR 체크인·내 정보), 운영진 화면(훈련 일정 등록·수정·취소·QR·참석 명단, 회원 관리, 회비 승인, 그룹·분류 설정)이 있음. 회원 `내 기록` 탭은 월별 출석 보기까지(기록 올리기는 아직).
+- **코드**: Next.js(App Router) + TypeScript + Tailwind + Supabase. 프로토타입 기준으로 다시 구현한 로그인·가입, 회원 화면(훈련 탭·QR 체크인·내 정보), 운영진 화면(훈련 일정 등록·수정·취소·QR·참석 명단, 회원 관리, 회비 승인, 그룹·분류 설정)이 있음. 회원 `내 기록` 탭은 월별 출석 보기까지. 기록 올리기(스크린샷)는 훈련 탭에서 진입하는 전용 화면으로 구현(순토 json은 다음).
 - **DB**: 프로토타입 기준 스키마를 원격에 적용 완료(12/11, 마이그레이션 4개). 설계와 권한 표는 [docs/schema-plan.md](docs/schema-plan.md). `src/lib/supabase/database.types.ts`는 새 스키마로 재생성됨.
 - **회원 화면 디자인 정리 (12/12 적용, 미커밋·검수 대기)**: 토큰 정리, 상단 줄 삭제, 훈련 탭(다음 훈련 크게 + 한 줄 목록 + 참석 명단), 내 기록 탭(월별 출석·분류별 횟수·출석 목록), 내 정보·로그인·가입·체크인. 운영진 화면은 아직 이전 스타일(공통 컴포넌트·본문 15px만 따라감). 시안: [docs/mockups/refine-all.html](docs/mockups/refine-all.html)
 - GitHub private 저장소 `startrun-admin`.
@@ -30,9 +30,9 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 
 ## 다음 단계
 
-1. 훈련 탭 개선안: 사용자 수정 의견 반영 → 코드·프로토타입 적용
-2. 회원 `내 기록` 탭 (월별 출석·분류별 횟수, 출석한 훈련 목록)
-3. 기록 업로드(스크린샷 Storage, Suunto JSON 파싱) → Garmin 연동은 그다음
+1. 기록 올리기 2단계: Suunto `.json` 파싱(같은 화면에 스크린샷 | 순토 파일 선택 추가) → Garmin 연동은 그다음
+2. 운영진 화면에서 멤버 기록(스크린샷) 보기, 내 기록 탭에서 올린 기록 보기 연결
+3. 운영진 화면도 회원 화면과 같은 토큰으로 정리
 4. 전체 화면이 끝나면 `web-design-guidelines` 검수 → 실서비스 공개 준비
 
 ## 문서

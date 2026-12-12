@@ -39,15 +39,17 @@ async function FullSessions({ member }: { member: NonNullable<MemberContext> }) 
   const all = sessions ?? [];
   const ids = all.map((s) => s.id);
   const upcoming = all.filter((s) => isUpcoming(s.starts_at));
-  const past = all.filter((s) => !isUpcoming(s.starts_at)).reverse();
+  const pastAll = all.filter((s) => !isUpcoming(s.starts_at)).reverse();
 
-  const [{ data: rsvps }, { data: groups }, { data: attended }, { data: details }, { data: values }] = await Promise.all([
+  const [{ data: rsvps }, { data: groups }, { data: attended }, { data: details }, { data: values }, { data: records }] = await Promise.all([
     supabase.from("rsvps").select("session_id, member_id, profiles(name, group_id)").in("session_id", upcoming.map((s) => s.id)),
     supabase.from("groups").select("id, name").order("sort_order"),
     supabase.from("attendances").select("session_id").eq("member_id", userId).in("session_id", ids),
     supabase.from("session_details").select("session_id, details").in("session_id", ids),
     supabase.from("session_group_values").select("session_id, group_id, value").in("session_id", ids),
+    supabase.from("activity_records").select("session_id").eq("member_id", userId).in("session_id", ids),
   ]);
+  const recordedSet = new Set((records ?? []).map((r) => r.session_id));
 
   const attendedSet = new Set((attended ?? []).map((a) => a.session_id));
   const detailOf = new Map((details ?? []).map((d) => [d.session_id, d.details]));
@@ -66,14 +68,30 @@ async function FullSessions({ member }: { member: NonNullable<MemberContext> }) 
     return { count: rows.length, going: rows.some((r) => r.member_id === userId), groups: byGroup };
   }
 
+  // 오늘 출석한 훈련은 자정까지 맨 위에 두어 바로 기록을 올릴 수 있게 한다
+  const todayKey = (iso: string) => {
+    const k = kstParts(iso);
+    return `${k.y}-${k.m}-${k.d}`;
+  };
+  const todayStr = todayKey(new Date().toISOString());
+  const todayDone = member.isActive
+    ? pastAll.filter((s) => !s.cancelled_at && attendedSet.has(s.id) && todayKey(s.starts_at) === todayStr).reverse()
+    : [];
+  const past = pastAll.filter((s) => !todayDone.includes(s));
+
   // 가장 가까운 취소되지 않은 훈련은 크게, 나머지는 한 줄 목록
   const next = upcoming.find((s) => !s.cancelled_at);
   const others = upcoming.filter((s) => s !== next);
 
   return (
     <>
-      {upcoming.length === 0 && <EmptyCard>예정된 훈련이 없어요.</EmptyCard>}
+      {upcoming.length === 0 && todayDone.length === 0 && <EmptyCard>예정된 훈련이 없어요.</EmptyCard>}
 
+      {todayDone.map((s) => (
+        <TodayDone key={s.id} session={s} recorded={recordedSet.has(s.id)} />
+      ))}
+
+      {next && todayDone.length > 0 && <SectionLabel>다음 훈련</SectionLabel>}
       {next && (
         <NextSession
           session={next}
@@ -142,7 +160,13 @@ async function FullSessions({ member }: { member: NonNullable<MemberContext> }) 
                     </div>
                   )}
                 </div>
-                {s.cancelled_at ? <Tag tone="neutral">취소됨</Tag> : <Tag tone={wasThere ? "brand" : "neutral"}>{wasThere ? "출석" : "미출석"}</Tag>}
+                {s.cancelled_at ? (
+                  <Tag tone="neutral">취소됨</Tag>
+                ) : wasThere && member.isActive ? (
+                  <RecordLink sessionId={s.id} recorded={recordedSet.has(s.id)} />
+                ) : (
+                  <Tag tone={wasThere ? "brand" : "neutral"}>{wasThere ? "출석" : "미출석"}</Tag>
+                )}
               </li>
             );
           })}
@@ -159,6 +183,36 @@ type NextSessionData = {
   title: string;
   training_categories: { name: string } | null;
 };
+
+function TodayDone({ session: s, recorded }: { session: NextSessionData; recorded: boolean }) {
+  const p = kstParts(s.starts_at);
+  return (
+    <article className="rounded-card border border-brand bg-brand-soft p-4">
+      <p className="text-caption text-brand">오늘 훈련 · 출석 ✓</p>
+      <p className="mt-0.5 text-title font-strong">{s.title}</p>
+      <p className="text-caption text-muted">
+        {p.time} · {s.location}
+      </p>
+      <Link
+        href={`/sessions/${s.id}/record`}
+        className={`mt-3 flex h-12 w-full items-center justify-center rounded-card font-strong ${recorded ? "border border-brand bg-card text-brand" : "bg-brand text-white"}`}
+      >
+        {recorded ? "올린 기록 보기" : "기록 올리기"}
+      </Link>
+    </article>
+  );
+}
+
+function RecordLink({ sessionId, recorded }: { sessionId: string; recorded: boolean }) {
+  return (
+    <Link
+      href={`/sessions/${sessionId}/record`}
+      className={`shrink-0 py-2.5 pl-2 text-caption ${recorded ? "text-muted" : "font-strong text-brand"}`}
+    >
+      {recorded ? "기록 있음 ›" : "기록 올리기"}
+    </Link>
+  );
+}
 
 function NextSession({
   session: s,
