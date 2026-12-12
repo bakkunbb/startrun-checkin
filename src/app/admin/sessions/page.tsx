@@ -65,34 +65,34 @@ export default async function AdminSessionsPage() {
     return (
       <article
         key={s.id}
-        className={`flex flex-col rounded-[18px] border-[1.5px] p-5 ${
-          cancelled ? "border-dashed border-line bg-canvas" : isPast ? "border-line bg-[#fbfcfa]" : "border-line bg-card shadow-[0_2px_10px_rgba(28,36,32,0.05)]"
+        className={`flex flex-col rounded-card border p-5 ${
+          cancelled ? "border-dashed border-line bg-canvas" : isPast ? "border-line bg-canvas" : "border-line bg-card"
         }`}
       >
         <div className="flex items-start justify-between gap-3">
-          <p className={`text-[15px] ${cancelled || isPast ? "text-faint" : "text-muted"}`}>
+          <p className={`text-body ${cancelled || isPast ? "text-muted" : "text-muted"}`}>
             {formatSessionTime(s.starts_at)} · {s.location}
           </p>
-          {cancelled && <span className="shrink-0 rounded-full bg-warn-bg px-2.5 py-0.5 text-[13px] font-bold text-warn-ink">취소됨</span>}
+          {cancelled && <span className="shrink-0 rounded-full bg-warn-bg px-2.5 py-0.5 text-caption font-strong text-warn-ink">취소됨</span>}
         </div>
         <div className="mt-1.5 flex items-center gap-2">
           {s.training_categories?.name && (
-            <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[13px] font-bold ${cancelled || isPast ? "bg-neutral text-faint" : "bg-brand-soft text-brand"}`}>
+            <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-caption font-strong ${cancelled || isPast ? "bg-neutral text-muted" : "bg-brand-soft text-brand"}`}>
               {s.training_categories.name}
             </span>
           )}
-          <p className={`text-[18px] font-bold ${cancelled ? "text-muted line-through" : isPast ? "text-muted" : "text-ink"}`}>{s.title}</p>
+          <p className={`text-title font-strong ${cancelled ? "text-muted line-through" : isPast ? "text-muted" : "text-ink"}`}>{s.title}</p>
         </div>
-        {!cancelled && detail && <p className="mt-2 text-[16px] text-sub">{detail}</p>}
+        {!cancelled && detail && <p className="mt-2 text-body text-sub">{detail}</p>}
 
         <div className="mt-4 flex flex-wrap gap-2">
           {!cancelled && <AdminRoster going={r.going} checkedIn={r.checkedIn} groups={r.groups} />}
           {!cancelled && !isPast && (
-            <Link href={`/admin/sessions/${s.id}/qr`} className="flex h-12 flex-1 items-center justify-center rounded-xl border-[1.5px] border-brand px-4 text-[15px] font-bold text-brand">
+            <Link href={`/admin/sessions/${s.id}/qr`} className="flex h-12 flex-1 items-center justify-center rounded-card border border-brand px-4 text-body font-strong text-brand">
               QR 보기
             </Link>
           )}
-          <Link href={`/admin/sessions/${s.id}/edit`} className="flex h-12 flex-1 items-center justify-center rounded-xl border-[1.5px] border-line bg-card px-4 text-[15px] font-bold text-sub">
+          <Link href={`/admin/sessions/${s.id}/edit`} className="flex h-12 flex-1 items-center justify-center rounded-card border border-line bg-card px-4 text-body font-strong text-sub">
             수정
           </Link>
         </div>
@@ -105,20 +105,20 @@ export default async function AdminSessionsPage() {
       <AdminHeader
         title="훈련 일정"
         action={
-          <Link href="/admin/sessions/new" className="flex h-11 items-center rounded-xl bg-brand px-4 text-[15px] font-bold text-white">
+          <Link href="/admin/sessions/new" className="flex h-11 items-center rounded-card bg-brand px-4 text-body font-strong text-white">
             + 새 일정
           </Link>
         }
       />
       <main className="flex flex-col gap-4 px-6 lg:px-10">
         {upcoming.length === 0 && (
-          <p className="rounded-[18px] border-[1.5px] border-dashed border-line p-6 text-center text-[16px] text-muted">
+          <p className="rounded-card border border-dashed border-line p-6 text-center text-body text-muted">
             예정된 훈련이 없어요. &quot;+ 새 일정&quot;으로 등록해 주세요.
           </p>
         )}
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">{upcoming.map((s) => card(s, false))}</div>
 
-        {past.length > 0 && <h2 className="mt-4 text-[15px] font-bold text-faint">지난 훈련 (최근 30일)</h2>}
+        {past.length > 0 && <h2 className="mt-4 text-body font-strong text-muted">지난 훈련 (최근 30일)</h2>}
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">{past.map((s) => card(s, true))}</div>
       </main>
     </>

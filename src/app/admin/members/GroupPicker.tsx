@@ -37,14 +37,14 @@ export function GroupPicker({ memberId, memberName, groupId, groups }: {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`${memberName} 그룹 변경 (지금 ${name ?? "미정"})`}
-        className={`flex h-11 min-w-16 items-center justify-center gap-1 rounded-xl border-[1.5px] px-3 text-[16px] font-black ${
-          name ? "border-brand-line bg-brand-soft text-brand" : "border-dashed border-line bg-card text-faint"
+        className={`flex h-11 min-w-16 items-center justify-center gap-1 rounded-card border px-3 text-body font-strong ${
+          name ? "border-brand-line bg-brand-soft text-brand" : "border-dashed border-line bg-card text-muted"
         } ${pending ? "opacity-60" : ""}`}
       >
         {name ?? "미정"}
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
       </button>
-      {error && <span role="alert" className="text-[13px] text-danger-ink">{error}</span>}
+      {error && <span role="alert" className="text-caption text-danger-ink">{error}</span>}
       <Sheet open={open} onClose={() => setOpen(false)} title={`${memberName} 그룹 변경`}>
         <div className="grid grid-cols-4 gap-2">
           {groups.map((g) => (
@@ -52,7 +52,7 @@ export function GroupPicker({ memberId, memberName, groupId, groups }: {
               key={g.id}
               type="button"
               onClick={() => choose(g.id)}
-              className={`h-14 rounded-2xl border-[1.5px] text-[17px] font-black ${
+              className={`h-12 rounded-card border text-body font-strong ${
                 g.id === current ? "border-brand bg-brand text-white" : "border-line bg-card text-ink"
               }`}
             >
@@ -60,7 +60,7 @@ export function GroupPicker({ memberId, memberName, groupId, groups }: {
             </button>
           ))}
         </div>
-        <button type="button" onClick={() => choose(null)} className="mt-3 h-12 w-full rounded-2xl text-[15px] font-bold text-muted">
+        <button type="button" onClick={() => choose(null)} className="mt-3 h-12 w-full rounded-card text-body font-strong text-muted">
           그룹 없음(미정)으로
         </button>
       </Sheet>

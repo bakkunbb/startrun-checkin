@@ -25,8 +25,10 @@ export function AdminRoster({ going, checkedIn, groups }: { going: number; check
         </span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title={`참석 명단 (${going}명)`}>
-        <p className="mb-2 text-caption text-muted">✓ 표시는 QR 체크인한 사람이에요.</p>
+      <Sheet open={open} onClose={() => setOpen(false)} title="참석 명단">
+        <p className="mb-2 text-caption text-muted">
+          신청 {going}명 · 체크인 {checkedIn}명 (✓ 표시)
+        </p>
         <ul className="flex flex-col">
           {groups.map((g) => (
             <li key={g.name} className="flex gap-4 border-b border-line-soft py-3 last:border-0">

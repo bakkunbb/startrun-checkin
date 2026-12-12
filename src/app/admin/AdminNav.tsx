@@ -35,7 +35,7 @@ export function SidebarNav() {
             <Link
               href={it.href}
               aria-current={active ? "page" : undefined}
-              className={`flex h-12 items-center gap-3 rounded-xl px-3 text-[16px] font-bold ${
+              className={`flex h-12 items-center gap-3 rounded-card px-3 text-body font-strong ${
                 active ? "bg-brand-soft text-brand" : "text-sub hover:bg-canvas"
               }`}
             >
@@ -62,7 +62,7 @@ export function BottomNav() {
               <Link
                 href={it.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-[72px] flex-col items-center justify-center gap-1 text-[14px] font-bold ${active ? "text-brand" : "text-faint"}`}
+                className={`flex h-14 flex-col items-center justify-center gap-1 text-caption font-strong ${active ? "text-brand" : "text-muted"}`}
               >
                 <Icon d={it.icon} />
                 {it.label}

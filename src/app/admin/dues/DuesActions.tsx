@@ -27,7 +27,7 @@ export function PendingActions({ id, name }: { id: string; name: string }) {
           type="button"
           disabled={pending}
           onClick={() => run("approved")}
-          className="h-12 flex-1 rounded-xl bg-brand px-5 text-[16px] font-bold text-white disabled:opacity-60 lg:flex-none"
+          className="h-12 flex-1 rounded-card bg-brand px-5 text-body font-strong text-white disabled:opacity-60 lg:flex-none"
         >
           {pending ? "처리 중…" : "승인"}
         </button>
@@ -35,25 +35,25 @@ export function PendingActions({ id, name }: { id: string; name: string }) {
           type="button"
           disabled={pending}
           onClick={() => setRejectOpen(true)}
-          className="h-12 flex-1 rounded-xl border-[1.5px] border-line bg-card px-5 text-[16px] font-bold text-danger-ink disabled:opacity-60 lg:flex-none"
+          className="h-12 flex-1 rounded-card border border-line bg-card px-5 text-body font-strong text-danger-ink disabled:opacity-60 lg:flex-none"
         >
           반려
         </button>
       </div>
-      {error && <p role="alert" className="text-[14px] text-danger-ink">{error}</p>}
+      {error && <p role="alert" className="text-caption text-danger-ink">{error}</p>}
 
       <Sheet open={rejectOpen} onClose={() => setRejectOpen(false)} title={`${name} 요청 반려`}>
-        <label htmlFor={`note-${id}`} className="text-[15px] font-bold text-sub">
-          반려 사유 <span className="font-normal text-faint">· 멤버에게 보여요 (선택)</span>
+        <label htmlFor={`note-${id}`} className="text-body font-strong text-sub">
+          반려 사유 <span className="font-normal text-muted">· 멤버에게 보여요 (선택)</span>
         </label>
         <input
           id={`note-${id}`}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="예: 입금 내역이 확인되지 않아요"
-          className="mt-2 h-14 w-full rounded-2xl border-[1.5px] border-line bg-card px-4 text-[17px] outline-none focus:border-brand"
+          className="mt-2 h-12 w-full rounded-card border border-line bg-card px-4 text-body outline-none focus:border-brand"
         />
-        <button type="button" onClick={() => run("rejected")} className="mt-4 h-14 w-full rounded-2xl bg-danger-ink text-[17px] font-bold text-white">
+        <button type="button" onClick={() => run("rejected")} className="mt-4 h-12 w-full rounded-card bg-danger-ink text-body font-strong text-white">
           반려하기
         </button>
       </Sheet>
@@ -76,11 +76,11 @@ export function UndoReview({ id }: { id: string }) {
             if (res.error) setError(res.error);
           })
         }
-        className="h-11 px-2 text-[14px] font-bold text-muted underline underline-offset-4 disabled:opacity-60"
+        className="h-11 px-2 text-caption font-strong text-muted underline underline-offset-4 disabled:opacity-60"
       >
         되돌리기
       </button>
-      {error && <span role="alert" className="text-[13px] text-danger-ink">{error}</span>}
+      {error && <span role="alert" className="text-caption text-danger-ink">{error}</span>}
     </span>
   );
 }

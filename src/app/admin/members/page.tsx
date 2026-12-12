@@ -47,8 +47,8 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
                 key={f.key}
                 href={href(f.key)}
                 aria-current={filter === f.key ? "page" : undefined}
-                className={`flex h-11 items-center rounded-full px-4 text-[15px] font-bold ${
-                  filter === f.key ? "bg-brand text-white" : "border-[1.5px] border-line bg-card text-sub"
+                className={`flex h-11 items-center rounded-full px-4 text-body font-strong ${
+                  filter === f.key ? "bg-brand text-white" : "border border-line bg-card text-sub"
                 }`}
               >
                 {f.label} {counts[f.key]}
@@ -62,34 +62,34 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
               defaultValue={q}
               placeholder="이름 검색"
               aria-label="이름 검색"
-              className="h-11 w-full min-w-0 rounded-xl border-[1.5px] border-line bg-card px-4 text-[16px] outline-none focus:border-brand lg:w-56"
+              className="h-11 w-full min-w-0 rounded-card border border-line bg-card px-4 text-body outline-none focus:border-brand lg:w-56"
             />
-            <button type="submit" className="h-11 shrink-0 rounded-xl bg-ink px-4 text-[15px] font-bold text-white">찾기</button>
+            <button type="submit" className="h-11 shrink-0 rounded-card bg-ink px-4 text-body font-strong text-white">찾기</button>
           </form>
         </div>
 
-        <p className="text-[14px] text-muted">
+        <p className="text-caption text-muted">
           정회원 = {quarterLabel(cur)} 회비 승인. 그룹 배지를 누르면 그룹을 바꿀 수 있어요.{" "}
-          <Link href="/admin/settings" className="font-bold text-brand underline underline-offset-4 lg:hidden">그룹 · 분류 설정</Link>
+          <Link href="/admin/settings" className="font-strong text-brand underline underline-offset-4 lg:hidden">그룹 · 분류 설정</Link>
         </p>
 
         {shown.length === 0 && (
-          <p className="rounded-[18px] border-[1.5px] border-dashed border-line p-6 text-center text-[16px] text-muted">
+          <p className="rounded-card border border-dashed border-line p-6 text-center text-body text-muted">
             {q ? `"${q}"에 맞는 멤버가 없어요.` : "멤버가 없어요."}
           </p>
         )}
 
-        <ul className="flex flex-col overflow-hidden rounded-[18px] border-[1.5px] border-line bg-card">
+        <ul className="flex flex-col overflow-hidden rounded-card border border-line bg-card">
           {shown.map((m) => (
             <li key={m.id} className="flex items-center gap-3 border-b border-line-soft px-4 py-3 last:border-0 lg:px-5">
               <Link href={`/admin/members/${m.id}`} className="min-w-0 flex-1" aria-label={`${m.name} 기록 보기`}>
-                <p className="flex flex-wrap items-center gap-x-2 text-[17px] font-bold">
+                <p className="flex flex-wrap items-center gap-x-2 text-title font-strong">
                   {m.name}
-                  <span className={`rounded-full px-2 py-0.5 text-[13px] font-bold ${m.active ? "bg-brand-soft text-brand" : "bg-neutral text-muted"}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-caption font-strong ${m.active ? "bg-brand-soft text-brand" : "bg-neutral text-muted"}`}>
                     {m.active ? "정회원" : "준회원"}
                   </span>
                 </p>
-                <p className="mt-0.5 text-[14px] text-muted">
+                <p className="mt-0.5 text-caption text-muted">
                   10km {m.pb_10k_s ? formatDuration(m.pb_10k_s) : "기록 없음"}
                   {m.nextStatus === "approved" && " · 다음 분기 승인됨"}
                   {m.nextStatus === "pending" && " · 다음 분기 승인 대기"}

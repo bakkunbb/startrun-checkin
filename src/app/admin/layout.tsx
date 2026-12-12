@@ -13,14 +13,14 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <div className="mb-8 flex items-center gap-3 px-2">
           <Logo size={40} />
           <div>
-            <p className="text-[17px] font-black leading-tight">StartRun 운영</p>
-            <p className="text-[13px] text-muted">{staff.name}</p>
+            <p className="text-title font-strong leading-tight">StartRun 운영</p>
+            <p className="text-caption text-muted">{staff.name}</p>
           </div>
         </div>
         <SidebarNav />
         <div className="mt-auto flex flex-col gap-1 border-t border-line-soft pt-4">
           <form action={logout}>
-            <button type="submit" className="flex h-11 w-full items-center rounded-xl px-3 text-[15px] font-bold text-muted hover:bg-canvas">
+            <button type="submit" className="flex h-11 w-full items-center rounded-card px-3 text-body font-strong text-muted hover:bg-canvas">
               로그아웃
             </button>
           </form>

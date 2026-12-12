@@ -14,13 +14,13 @@ export function AdminHeader({ title, back, action }: { title: string; back?: str
         ) : (
           <span className="lg:hidden"><Logo size={36} /></span>
         )}
-        <h1 className="truncate text-[22px] font-black lg:text-[28px]">{title}</h1>
+        <h1 className="truncate text-display font-strong">{title}</h1>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {action}
         {!back && (
           <form action={logout} className="lg:hidden">
-            <button type="submit" className="h-11 rounded-xl px-3 text-[14px] font-bold text-muted">
+            <button type="submit" className="h-11 rounded-card px-3 text-caption font-strong text-muted">
               로그아웃
             </button>
           </form>
@@ -33,7 +33,7 @@ export function AdminHeader({ title, back, action }: { title: string; back?: str
 /** 아직 만들지 않은 운영진 화면 */
 export function ComingSoon() {
   return (
-    <p className="mx-6 rounded-[18px] border-[1.5px] border-dashed border-line p-6 text-center text-[16px] text-muted lg:mx-10">
+    <p className="mx-6 rounded-card border border-dashed border-line p-6 text-center text-body text-muted lg:mx-10">
       다음 단계에서 만들어요.
     </p>
   );

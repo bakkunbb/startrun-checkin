@@ -24,16 +24,15 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 - **기획·화면 구성 완료** (Claude Artifacts 프로토타입): https://claude.ai/artifact/7s2FF1hQpCKPNr9swY1d1N — 페이지 3개(회원 / 운영진 모바일 / 운영진 데스크톱). 화면별 기능과 규칙은 [docs/project-brief.md](docs/project-brief.md).
 - **코드**: Next.js(App Router) + TypeScript + Tailwind + Supabase. 프로토타입 기준으로 다시 구현한 로그인·가입, 회원 화면(훈련 탭·QR 체크인·내 정보), 운영진 화면(훈련 일정 등록·수정·취소·QR·참석 명단, 회원 관리, 회비 승인, 그룹·분류 설정)이 있음. 회원 `내 기록` 탭은 월별 출석 보기까지. 기록 올리기(스크린샷)는 훈련 탭에서 진입하는 전용 화면으로 구현(순토 json은 후순위). 운영진은 훈련 참석 명단과 멤버 상세(`/admin/members/<id>`)에서 멤버 기록을 본다.
 - **DB**: 프로토타입 기준 스키마를 원격에 적용 완료(12/11, 마이그레이션 4개). 설계와 권한 표는 [docs/schema-plan.md](docs/schema-plan.md). `src/lib/supabase/database.types.ts`는 새 스키마로 재생성됨.
-- **회원 화면 디자인 정리 (12/12 적용·검수 완료)**: 토큰 정리, 상단 줄 삭제, 훈련 탭(다음 훈련 크게 + 한 줄 목록 + 참석 명단), 내 기록 탭(월별 출석·분류별 횟수·출석 목록), 내 정보·로그인·가입·체크인. 운영진 화면은 아직 이전 스타일(공통 컴포넌트·본문 15px만 따라감). 시안: [docs/mockups/refine-all.html](docs/mockups/refine-all.html)
+- **회원 화면 디자인 정리 (12/12 적용·검수 완료)**: 토큰 정리, 상단 줄 삭제, 훈련 탭(다음 훈련 크게 + 한 줄 목록 + 참석 명단), 내 기록 탭(월별 출석·분류별 횟수·출석 목록), 내 정보·로그인·가입·체크인. 운영진 화면(`admin/*`)도 같은 토큰으로 정리함(12/12). 시안: [docs/mockups/refine-all.html](docs/mockups/refine-all.html)
 - GitHub private 저장소 `startrun-admin`.
 - **시연용 배포**: Vercel `bakkun` 팀의 `startrun-admin` 프로젝트 → https://startrun-admin.vercel.app (지금은 `vercel deploy --prod`로 수동 배포. GitHub 자동 배포는 Vercel GitHub 앱 권한 필요). 데모 계정은 `demo.staff|demo.active|demo.assoc@example.com`
 
 ## 다음 단계
 
-1. 운영진 화면(`admin/*`)을 회원 화면과 같은 토큰으로 정리 (참석 명단·멤버 상세는 이미 새 토큰)
-2. 내 기록 탭에서 올린 기록 보기 연결
-3. (후순위) 기록 올리기 2단계: Suunto `.json` 파싱, Garmin 연동
-4. 전체 화면이 끝나면 `web-design-guidelines` 검수 → 실서비스 공개 준비
+1. 내 기록 탭에서 올린 기록 보기 연결
+2. (후순위) 기록 올리기 2단계: Suunto `.json` 파싱, Garmin 연동
+3. 전체 화면이 끝나면 `web-design-guidelines` 검수 → 실서비스 공개 준비
 
 ## 문서
 

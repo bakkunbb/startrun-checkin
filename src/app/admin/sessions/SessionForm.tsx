@@ -41,9 +41,9 @@ export function SessionForm({ initial, categories, groups }: {
       </Field>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 text-[15px] font-bold text-sub">
+        <legend className="mb-2 text-body font-strong text-sub">
           훈련 분류 <span className="text-danger-ink">*</span>
-          <span className="font-normal text-faint"> · 내 기록의 분류별 횟수에 쓰여요</span>
+          <span className="font-normal text-muted"> · 내 기록의 분류별 횟수에 쓰여요</span>
         </legend>
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
@@ -56,7 +56,7 @@ export function SessionForm({ initial, categories, groups }: {
                 onChange={() => setCategory(c.id)}
                 className="peer sr-only"
               />
-              <span className="flex h-12 items-center rounded-full border-[1.5px] border-line bg-card px-5 text-[16px] font-bold text-sub peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
+              <span className="flex h-12 items-center rounded-full border border-line bg-card px-5 text-body font-strong text-sub peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
                 {c.name}
               </span>
             </label>
@@ -68,11 +68,11 @@ export function SessionForm({ initial, categories, groups }: {
         <TextInput id="details" name="details" placeholder="예: 10set / 회복 200m" defaultValue={initial.details} />
       </Field>
 
-      <section className="flex flex-col gap-4 rounded-[18px] border-[1.5px] border-line bg-card p-5">
+      <section className="flex flex-col gap-4 rounded-card border border-line bg-card p-5">
         <label className="flex cursor-pointer items-center justify-between gap-4">
           <span>
-            <span className="block text-[16px] font-bold">그룹별 값</span>
-            <span className="block text-[14px] text-muted">페이스·기록처럼 그룹마다 다른 값. 체크인한 멤버는 자기 그룹 값만 봐요</span>
+            <span className="block text-body font-strong">그룹별 값</span>
+            <span className="block text-caption text-muted">페이스·기록처럼 그룹마다 다른 값. 체크인한 멤버는 자기 그룹 값만 봐요</span>
           </span>
           <Toggle name="use_group_values" checked={useGroupValues} onChange={setUseGroupValues} label="그룹별 값 사용" />
         </label>
@@ -80,7 +80,7 @@ export function SessionForm({ initial, categories, groups }: {
           <div className="flex flex-col gap-3">
             {groups.map((g) => (
               <div key={g.id} className="flex items-center gap-3 border-b border-line-soft pb-3 last:border-0 last:pb-0">
-                <label htmlFor={`gv_${g.id}`} className="w-12 shrink-0 text-[16px] font-black text-brand">{g.name}</label>
+                <label htmlFor={`gv_${g.id}`} className="w-12 shrink-0 text-body font-strong text-brand">{g.name}</label>
                 <TextInput id={`gv_${g.id}`} name={`gv_${g.id}`} placeholder="예: 95초" defaultValue={initial.groupValues[g.id] ?? ""} />
               </div>
             ))}
@@ -104,15 +104,15 @@ export function SessionForm({ initial, categories, groups }: {
 
       {isEdit && (
         <label
-          className={`flex cursor-pointer items-center justify-between gap-4 rounded-[18px] border-[1.5px] p-5 ${
+          className={`flex cursor-pointer items-center justify-between gap-4 rounded-card border p-5 ${
             cancelled ? "border-warn-line bg-warn-bg" : "border-line bg-card"
           }`}
         >
           <span>
-            <span className={`block text-[16px] font-bold ${cancelled ? "text-warn-ink" : ""}`}>
+            <span className={`block text-body font-strong ${cancelled ? "text-warn-ink" : ""}`}>
               {cancelled ? "이 훈련 취소됨" : "이 훈련 취소"}
             </span>
-            <span className="block text-[14px] text-muted">
+            <span className="block text-caption text-muted">
               취소해도 목록에 남아요. 다시 끄면 복구돼요.
             </span>
           </span>
@@ -124,10 +124,10 @@ export function SessionForm({ initial, categories, groups }: {
         <SubmitButton pendingText="저장하는 중…">{isEdit ? "저장" : "등록하고 QR 만들기"}</SubmitButton>
       ) : (
         <div className="flex flex-col gap-2">
-          <button type="submit" className="h-14 w-full rounded-2xl bg-neutral text-[17px] font-bold text-faint">
+          <button type="submit" className="h-12 w-full rounded-card bg-neutral text-body font-strong text-faint">
             {isEdit ? "저장" : "등록하고 QR 만들기"}
           </button>
-          <p className="text-center text-[14px] text-muted">훈련 분류를 골라주세요</p>
+          <p className="text-center text-caption text-muted">훈련 분류를 골라주세요</p>
         </div>
       )}
     </form>
