@@ -9,11 +9,14 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
 
   return (
     <div className="flex flex-1">
+      <a href="#admin-main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-card focus:bg-card focus:px-4 focus:py-3 focus:text-body focus:font-strong focus:text-brand">
+        본문으로 건너뛰기
+      </a>
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-card p-5 lg:flex print:hidden">
         <div className="mb-8 flex items-center gap-3 px-2">
           <Logo size={40} />
           <div>
-            <p className="text-title font-strong leading-tight">StartRun 운영</p>
+            <p className="text-title font-strong leading-tight"><span translate="no">StartRun</span> 운영</p>
             <p className="text-caption text-muted">{staff.name}</p>
           </div>
         </div>
@@ -27,7 +30,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col pb-28 lg:pb-10 print:pb-0">{children}</div>
+      <div id="admin-main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col pb-28 outline-none lg:pb-10 print:pb-0">{children}</div>
       <BottomNav />
     </div>
   );

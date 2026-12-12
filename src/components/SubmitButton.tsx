@@ -10,7 +10,7 @@ export function SubmitButton({ children, pendingText }: { children: ReactNode; p
     <button
       type="submit"
       disabled={pending}
-      className="h-12 w-full rounded-card bg-brand text-body font-strong text-white active:bg-brand-strong disabled:opacity-60"
+      className="h-12 w-full rounded-card bg-brand text-body font-strong text-white hover:bg-brand-strong active:bg-brand-strong disabled:opacity-60"
     >
       {pending ? pendingText : children}
     </button>

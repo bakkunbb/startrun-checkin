@@ -39,6 +39,7 @@ export function Field({
 export function TextInput(props: ComponentProps<"input">) {
   return (
     <input
+      autoComplete="off"
       {...props}
       className={`h-12 w-full rounded-card border border-line bg-card px-4 text-body text-ink placeholder:text-muted focus:border-brand ${props.className ?? ""}`}
     />

@@ -7,6 +7,7 @@ export type PhotoItem = { src: string; label: string };
 // 전체 화면 보기. 확대·축소는 브라우저 기본 핀치 줌에 맡기고, 긴 캡처는 세로로 스크롤한다.
 export function PhotoViewer({ items, index, onChange, onClose }: { items: PhotoItem[]; index: number; onChange: (n: number) => void; onClose: () => void }) {
   const box = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const item = items[index];
 
   useEffect(() => {
@@ -17,6 +18,19 @@ export function PhotoViewer({ items, index, onChange, onClose }: { items: PhotoI
       }
       if (e.key === "ArrowLeft" && index > 0) onChange(index - 1);
       if (e.key === "ArrowRight" && index < items.length - 1) onChange(index + 1);
+      if (e.key === "Tab" && root.current) {
+        // 포커스가 뒤 화면으로 빠져나가지 않게 안에서만 돈다
+        const nodes = [...root.current.querySelectorAll<HTMLElement>("button:not([disabled])")];
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last?.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first?.focus();
+        }
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -26,10 +40,22 @@ export function PhotoViewer({ items, index, onChange, onClose }: { items: PhotoI
     box.current?.scrollTo({ top: 0 });
   }, [index]);
 
+  // 열릴 때 닫기 버튼으로 포커스를 옮기고, 닫히면 원래 버튼으로 돌려준다. 뒤 화면 스크롤은 잠근다
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    root.current?.querySelector<HTMLElement>('button[aria-label="닫기"]')?.focus();
+    return () => {
+      document.body.style.overflow = overflow;
+      opener?.focus?.();
+    };
+  }, []);
+
   const round = "flex h-12 w-12 items-center justify-center rounded-full bg-white/70 text-ink disabled:hidden";
   return (
-    <div role="dialog" aria-modal="true" aria-label={item.label} className="fixed inset-0 z-50 bg-ink">
-      <div ref={box} className="h-full overflow-y-auto">
+    <div ref={root} role="dialog" aria-modal="true" aria-label={item.label} className="fixed inset-0 z-50 bg-ink">
+      <div ref={box} className="h-full overflow-y-auto overscroll-contain">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={item.src} alt={item.label} className="mx-auto block h-auto w-full max-w-xl" />
       </div>

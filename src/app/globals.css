@@ -49,7 +49,29 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* 두 번 탭 확대 지연을 없애고(핀치 확대는 그대로), 탭 하이라이트는 의도한 색으로 */
+a,
+button,
+input,
+select,
+textarea,
+label,
+summary {
+  touch-action: manipulation;
+}
+
+html {
+  -webkit-tap-highlight-color: rgb(27 110 69 / 0.12);
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 body {
+  overflow-wrap: break-word;
   background: var(--color-canvas);
   color: var(--color-ink);
   font-size: 0.9375rem;

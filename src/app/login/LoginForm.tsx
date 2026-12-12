@@ -18,6 +18,8 @@ export function LoginForm({ next }: { next?: string }) {
           name="email"
           type="email"
           autoComplete="email"
+          spellCheck={false}
+          autoCapitalize="none"
           required
           defaultValue={state.email}
         />

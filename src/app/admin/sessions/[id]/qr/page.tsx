@@ -42,7 +42,7 @@ export default async function SessionQrPage({ params }: PageProps<"/admin/sessio
         )}
 
         {/* eslint-disable-next-line @next/next/no-img-element -- 서버에서 만든 data URL */}
-        <img src={qr} alt="체크인 QR 코드" className="mt-6 w-full max-w-[360px] rounded-card border border-line bg-white p-3 print:max-w-[520px] print:border-0" />
+        <img src={qr} alt="체크인 QR 코드" width={720} height={720} className="mt-6 w-full max-w-[360px] rounded-card border border-line bg-white p-3 print:max-w-[520px] print:border-0" />
 
         <p className="mt-5 text-title font-strong print:text-[28px]">휴대폰 카메라로 비추고, 뜨는 링크를 눌러주세요</p>
         <p className="mt-1 text-body text-muted print:text-title">체크인은 훈련 시작 1시간 전부터 1시간 후까지 돼요</p>

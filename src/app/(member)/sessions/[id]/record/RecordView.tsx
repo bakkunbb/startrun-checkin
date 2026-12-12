@@ -14,7 +14,7 @@ export function RecordView({ photos }: { photos: PhotoItem[] }) {
           <li key={p.src} className="aspect-[3/4] overflow-hidden rounded-card bg-neutral">
             <button type="button" onClick={() => setViewing(i)} aria-label={`${p.label} 크게 보기`} className="block h-full w-full">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.src} alt="" className="h-full w-full object-cover" />
+              <img src={p.src} alt="" loading="lazy" className="h-full w-full object-cover" />
             </button>
           </li>
         ))}

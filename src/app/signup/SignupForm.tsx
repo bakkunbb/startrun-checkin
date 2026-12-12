@@ -22,7 +22,7 @@ export function SignupForm({ groups }: { groups: GroupThreshold[] }) {
         <TextInput id="name" name="name" autoComplete="name" required defaultValue={f.name} />
       </Field>
       <Field label="이메일" hint="비밀번호를 잊었을 때 여기로 메일이 가요" htmlFor="email">
-        <TextInput id="email" name="email" type="email" autoComplete="email" required defaultValue={f.email} />
+        <TextInput id="email" name="email" type="email" autoComplete="email" spellCheck={false} autoCapitalize="none" required defaultValue={f.email} />
       </Field>
       <Field label="비밀번호" hint="6자 이상" htmlFor="password">
         <TextInput id="password" name="password" type="password" autoComplete="new-password" minLength={6} required />

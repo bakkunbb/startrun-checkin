@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ACCEPT, newId, prepareImage, type PreparedImage } from "@/lib/image";
@@ -26,6 +26,14 @@ export function RecordForm({ sessionId, userId, recordId, existing, returnTo }: 
   const total = kept.length + added.length;
   const changed = added.length > 0 || kept.length !== existing.length;
   const working = !!busy;
+
+  // 저장하지 않은 변경이 있을 때 탭을 닫거나 새로고침하면 확인을 받는다
+  useEffect(() => {
+    if (!changed || working) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [changed, working]);
   const gallery = [...kept.map((f) => ({ src: f.url, label: `사진 ${f.idx}` })), ...added.map((a, i) => ({ src: a.preview, label: `새 사진 ${i + 1}` }))];
 
   async function pick(files: FileList | null) {
@@ -216,7 +224,7 @@ function Thumb({ src, label, onOpen, onRemove, disabled }: { src: string; label:
     <li className="relative aspect-[3/4] overflow-hidden rounded-card bg-neutral">
       <button type="button" onClick={onOpen} aria-label={`${label} 크게 보기`} className="block h-full w-full">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" className="h-full w-full object-cover" />
+        <img src={src} alt="" loading="lazy" className="h-full w-full object-cover" />
       </button>
       <button
         type="button"

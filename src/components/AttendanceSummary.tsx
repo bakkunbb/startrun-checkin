@@ -7,7 +7,7 @@ export function AttendanceSummary({ month, attended, total, categories }: { mont
     <section className="rounded-card border border-line bg-card p-4">
       <p className="text-caption text-muted">{Number(month.slice(5))}월 출석</p>
       <p>
-        <span className={`text-display font-num ${attended ? "text-brand" : "text-muted"}`}>{attended}</span>
+        <span className={`text-display font-num tabular-nums ${attended ? "text-brand" : "text-muted"}`}>{attended}</span>
         <span className="ml-1 font-strong">회</span>
         <span className="ml-1.5 text-caption text-muted">/ 훈련 {total}회</span>
       </p>

@@ -70,12 +70,13 @@ export function UndoReview({ id }: { id: string }) {
       <button
         type="button"
         disabled={pending}
-        onClick={() =>
+        onClick={() => {
+          if (!window.confirm("승인·반려를 취소하고 대기 상태로 되돌릴까요? 승인을 되돌리면 그 멤버는 바로 준회원이 돼요.")) return;
           startTransition(async () => {
             const res = await reviewDues(id, "pending");
             if (res.error) setError(res.error);
-          })
-        }
+          });
+        }}
         className="h-11 px-2 text-caption font-strong text-muted underline underline-offset-4 disabled:opacity-60"
       >
         되돌리기

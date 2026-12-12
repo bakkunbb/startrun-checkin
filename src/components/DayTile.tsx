@@ -2,7 +2,7 @@
 export function DayTile({ month, day, weekday, dim }: { month: number; day: number; weekday: string; dim?: boolean }) {
   return (
     <div className={`h-fit w-11 shrink-0 rounded-card py-1.5 text-center leading-tight ${dim ? "bg-neutral" : "bg-brand-soft"}`} aria-label={`${month}월 ${day}일 ${weekday}요일`}>
-      <p className={`text-title font-strong ${dim ? "text-muted" : "text-brand"}`}>{day}</p>
+      <p className={`text-title font-strong tabular-nums ${dim ? "text-muted" : "text-brand"}`}>{day}</p>
       <p className={`text-caption ${dim ? "text-muted" : "text-brand"}`}>{weekday}</p>
     </div>
   );
