@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ACCEPT, newId, prepareImage, type PreparedImage } from "@/lib/image";
@@ -20,10 +20,12 @@ export function RecordForm({ sessionId, userId, recordId, existing }: { sessionI
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState<string>();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [viewing, setViewing] = useState<number | null>(null);
 
   const total = kept.length + added.length;
   const changed = added.length > 0 || kept.length !== existing.length;
   const working = !!busy;
+  const gallery = [...kept.map((f) => ({ src: f.url, label: `사진 ${f.idx}` })), ...added.map((a, i) => ({ src: a.preview, label: `새 사진 ${i + 1}` }))];
 
   async function pick(files: FileList | null) {
     if (!files || working) return;
@@ -133,11 +135,11 @@ export function RecordForm({ sessionId, userId, recordId, existing }: { sessionI
             사진 {total}/{MAX_FILES}장
           </p>
           <ul className="grid grid-cols-3 gap-2">
-            {kept.map((f) => (
-              <Thumb key={`k${f.idx}`} src={f.url} label={`사진 ${f.idx}`} onRemove={() => setKept((k) => k.filter((x) => x.idx !== f.idx))} disabled={working} />
+            {kept.map((f, n) => (
+              <Thumb key={`k${f.idx}`} src={f.url} label={`사진 ${f.idx}`} onOpen={() => setViewing(n)} onRemove={() => setKept((k) => k.filter((x) => x.idx !== f.idx))} disabled={working} />
             ))}
             {added.map((a, i) => (
-              <Thumb key={a.key} src={a.preview} label={`새 사진 ${i + 1}`} onRemove={() => removeAdded(a.key)} disabled={working} />
+              <Thumb key={a.key} src={a.preview} label={`새 사진 ${i + 1}`} onOpen={() => setViewing(kept.length + i)} onRemove={() => removeAdded(a.key)} disabled={working} />
             ))}
             {total < MAX_FILES && (
               <li>
@@ -155,6 +157,8 @@ export function RecordForm({ sessionId, userId, recordId, existing }: { sessionI
           </ul>
         </>
       )}
+
+      {viewing !== null && gallery[viewing] && <Viewer items={gallery} index={viewing} onChange={setViewing} onClose={() => setViewing(null)} />}
 
       {error && (
         <p role="alert" className="rounded-card bg-danger-bg px-4 py-3 text-body text-danger-ink">
@@ -206,11 +210,13 @@ export function RecordForm({ sessionId, userId, recordId, existing }: { sessionI
   );
 }
 
-function Thumb({ src, label, onRemove, disabled }: { src: string; label: string; onRemove: () => void; disabled: boolean }) {
+function Thumb({ src, label, onOpen, onRemove, disabled }: { src: string; label: string; onOpen: () => void; onRemove: () => void; disabled: boolean }) {
   return (
     <li className="relative aspect-[3/4] overflow-hidden rounded-card bg-neutral">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={label} className="h-full w-full object-cover" />
+      <button type="button" onClick={onOpen} aria-label={`${label} 크게 보기`} className="block h-full w-full">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" className="h-full w-full object-cover" />
+      </button>
       <button
         type="button"
         onClick={onRemove}
@@ -223,5 +229,53 @@ function Thumb({ src, label, onRemove, disabled }: { src: string; label: string;
         </span>
       </button>
     </li>
+  );
+}
+
+// 전체 화면 보기. 확대·축소는 브라우저 기본 핀치 줌에 맡기고, 긴 캡처는 세로로 스크롤한다.
+function Viewer({ items, index, onChange, onClose }: { items: { src: string; label: string }[]; index: number; onChange: (n: number) => void; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const item = items[index];
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowLeft" && index > 0) onChange(index - 1);
+      if (e.key === "ArrowRight" && index < items.length - 1) onChange(index + 1);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [index, items.length, onChange, onClose]);
+
+  useEffect(() => {
+    box.current?.scrollTo({ top: 0 });
+  }, [index]);
+
+  return (
+    <div role="dialog" aria-modal="true" aria-label={item.label} className="fixed inset-0 z-50 flex flex-col bg-ink">
+      <div className="flex h-14 shrink-0 items-center justify-between px-2 pt-[env(safe-area-inset-top)] text-white">
+        <button type="button" onClick={onClose} aria-label="닫기" className="flex h-12 w-12 items-center justify-center text-title">
+          ✕
+        </button>
+        <span className="text-caption">
+          {index + 1}/{items.length}
+        </span>
+        <span className="w-12" aria-hidden />
+      </div>
+      <div ref={box} className="min-h-0 flex-1 overflow-y-auto">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={item.src} alt={item.label} className="mx-auto block h-auto w-full max-w-xl" />
+      </div>
+      {items.length > 1 && (
+        <div className="flex h-14 shrink-0 items-center justify-between px-2 pb-[env(safe-area-inset-bottom)] text-white">
+          <button type="button" onClick={() => onChange(index - 1)} disabled={index === 0} aria-label="이전 사진" className="flex h-12 w-16 items-center justify-center text-title disabled:opacity-30">
+            ‹
+          </button>
+          <button type="button" onClick={() => onChange(index + 1)} disabled={index === items.length - 1} aria-label="다음 사진" className="flex h-12 w-16 items-center justify-center text-title disabled:opacity-30">
+            ›
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
