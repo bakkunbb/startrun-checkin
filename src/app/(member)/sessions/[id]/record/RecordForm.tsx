@@ -251,30 +251,28 @@ function Viewer({ items, index, onChange, onClose }: { items: { src: string; lab
     box.current?.scrollTo({ top: 0 });
   }, [index]);
 
+  const round = "flex h-12 w-12 items-center justify-center rounded-full bg-white/90 text-title font-strong text-ink shadow-none disabled:hidden";
   return (
-    <div role="dialog" aria-modal="true" aria-label={item.label} className="fixed inset-0 z-50 flex flex-col bg-ink">
-      <div className="flex h-14 shrink-0 items-center justify-between px-2 pt-[env(safe-area-inset-top)] text-white">
-        <button type="button" onClick={onClose} aria-label="닫기" className="flex h-12 w-12 items-center justify-center text-title">
-          ✕
-        </button>
-        <span className="text-caption">
-          {index + 1}/{items.length}
-        </span>
-        <span className="w-12" aria-hidden />
-      </div>
-      <div ref={box} className="min-h-0 flex-1 overflow-y-auto">
+    <div role="dialog" aria-modal="true" aria-label={item.label} className="fixed inset-0 z-50 bg-ink">
+      <div ref={box} className="h-full overflow-y-auto">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={item.src} alt={item.label} className="mx-auto block h-auto w-full max-w-xl" />
       </div>
+      <span className="absolute left-4 top-[calc(0.75rem+env(safe-area-inset-top))] rounded-full bg-ink/70 px-3 py-1 text-caption text-white">
+        {index + 1}/{items.length}
+      </span>
+      <button type="button" onClick={onClose} aria-label="닫기" className={`${round} absolute right-3 top-[calc(0.5rem+env(safe-area-inset-top))]`}>
+        ✕
+      </button>
       {items.length > 1 && (
-        <div className="flex h-14 shrink-0 items-center justify-between px-2 pb-[env(safe-area-inset-bottom)] text-white">
-          <button type="button" onClick={() => onChange(index - 1)} disabled={index === 0} aria-label="이전 사진" className="flex h-12 w-16 items-center justify-center text-title disabled:opacity-30">
+        <>
+          <button type="button" onClick={() => onChange(index - 1)} disabled={index === 0} aria-label="이전 사진" className={`${round} absolute left-3 top-1/2 -translate-y-1/2`}>
             ‹
           </button>
-          <button type="button" onClick={() => onChange(index + 1)} disabled={index === items.length - 1} aria-label="다음 사진" className="flex h-12 w-16 items-center justify-center text-title disabled:opacity-30">
+          <button type="button" onClick={() => onChange(index + 1)} disabled={index === items.length - 1} aria-label="다음 사진" className={`${round} absolute right-3 top-1/2 -translate-y-1/2`}>
             ›
           </button>
-        </div>
+        </>
       )}
     </div>
   );
