@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { requireStaff } from "@/lib/member";
 import { kstParts } from "@/lib/format";
@@ -113,17 +114,14 @@ export default async function AdminSessionsPage() {
       "flex h-11 items-center justify-center rounded-card border px-4 text-caption font-strong";
     return (
       <li
-        key={s.id}
         className="flex gap-3 border-b border-line-soft py-3 last:border-0"
       >
         <div
-          className="w-9 shrink-0 text-center leading-tight"
+          className={`h-fit w-11 shrink-0 rounded-card py-1.5 text-center leading-tight ${dim ? "bg-neutral" : "bg-brand-soft"}`}
           aria-label={`${p.m}월 ${p.d}일 ${p.weekday}요일`}
         >
-          <p className={`text-title font-strong ${dim ? "text-muted" : ""}`}>
-            {p.d}
-          </p>
-          <p className="text-caption text-muted">{p.weekday}</p>
+          <p className={`text-title font-strong ${dim ? "text-muted" : "text-brand"}`}>{p.d}</p>
+          <p className={`text-caption ${dim ? "text-muted" : "text-brand"}`}>{p.weekday}</p>
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
@@ -177,7 +175,16 @@ export default async function AdminSessionsPage() {
 
   const list = (items: typeof sessions, isPast: boolean) => (
     <ul className="rounded-card border border-line bg-card px-4">
-      {items.map((s) => row(s, isPast))}
+      {items.map((s, i) => {
+        const month = kstParts(s.starts_at).m;
+        const showMonth = i === 0 || month !== kstParts(items[i - 1].starts_at).m;
+        return (
+          <Fragment key={s.id}>
+            {showMonth && <li className="border-b border-line-soft pb-1.5 pt-3 text-caption font-strong text-muted">{month}월</li>}
+            {row(s, isPast)}
+          </Fragment>
+        );
+      })}
     </ul>
   );
 
