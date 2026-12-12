@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { requireMember, type MemberContext } from "@/lib/member";
 import { daysUntil, kstParts } from "@/lib/format";
@@ -105,14 +106,14 @@ async function FullSessions({ member }: { member: NonNullable<MemberContext> }) 
 
       {others.length > 0 && <SectionLabel>{next ? "그다음 훈련" : "예정"}</SectionLabel>}
       {others.length > 0 && (
-        <ul className={LIST}>
-          {others.map((s) => {
+        <MonthList items={others} startsAt={(s) => s.starts_at}>
+          {(s) => {
             const cancelled = !!s.cancelled_at;
             const roster = rosterOf(s.id);
             const p = kstParts(s.starts_at);
             return (
               <li key={s.id} className={ROW}>
-                <DayCell month={p.m} day={p.d} weekday={p.weekday} />
+                <DayCell month={p.m} day={p.d} weekday={p.weekday} dim={cancelled} />
                 <div className="min-w-0 flex-1">
                   <p className={`font-strong ${cancelled ? "text-muted line-through" : ""}`}>{s.title}</p>
                   <p className="text-caption text-muted">
@@ -130,19 +131,19 @@ async function FullSessions({ member }: { member: NonNullable<MemberContext> }) 
                 )}
               </li>
             );
-          })}
-        </ul>
+          }}
+        </MonthList>
       )}
 
       {past.length > 0 && <SectionLabel>지난 훈련</SectionLabel>}
       {past.length > 0 && (
-        <ul className={LIST}>
-          {past.map((s) => {
+        <MonthList items={past} startsAt={(s) => s.starts_at}>
+          {(s) => {
             const wasThere = attendedSet.has(s.id);
             const p = kstParts(s.starts_at);
             return (
               <li key={s.id} className={ROW}>
-                <DayCell month={p.m} day={p.d} weekday={p.weekday} />
+                <DayCell month={p.m} day={p.d} weekday={p.weekday} dim />
                 <div className="min-w-0 flex-1">
                   <p className={`font-strong ${s.cancelled_at ? "text-muted line-through" : "text-sub"}`}>{s.title}</p>
                   <p className="text-caption text-muted">
@@ -169,8 +170,8 @@ async function FullSessions({ member }: { member: NonNullable<MemberContext> }) 
                 )}
               </li>
             );
-          })}
-        </ul>
+          }}
+        </MonthList>
       )}
     </>
   );
@@ -312,36 +313,36 @@ async function AssociateSessions({ member }: { member: NonNullable<MemberContext
       {upcoming.length === 0 && <EmptyCard>예정된 훈련이 없어요.</EmptyCard>}
       {upcoming.length > 0 && <SectionLabel>예정</SectionLabel>}
       {upcoming.length > 0 && (
-        <ul className={LIST}>
-          {upcoming.map((s) => {
+        <MonthList items={upcoming} startsAt={(s) => s.starts_at}>
+          {(s) => {
             const p = kstParts(s.starts_at!);
             return (
               <li key={s.id} className={ROW}>
-                <DayCell month={p.m} day={p.d} weekday={p.weekday} />
+                <DayCell month={p.m} day={p.d} weekday={p.weekday} dim={!!s.cancelled} />
                 <p className={`flex-1 font-strong ${s.cancelled ? "text-muted line-through" : ""}`}>{p.time}</p>
                 {s.cancelled && <Tag tone="warn">취소됨</Tag>}
               </li>
             );
-          })}
-        </ul>
+          }}
+        </MonthList>
       )}
 
       {past.length > 0 && <SectionLabel>지난 훈련</SectionLabel>}
       {past.length > 0 && (
-        <ul className={LIST}>
-          {past.map((s) => {
+        <MonthList items={past} startsAt={(s) => s.starts_at}>
+          {(s) => {
             const p = kstParts(s.starts_at!);
             return (
               <li key={s.id} className={ROW}>
-                <DayCell month={p.m} day={p.d} weekday={p.weekday} />
+                <DayCell month={p.m} day={p.d} weekday={p.weekday} dim />
                 <div className="flex-1">
                   <p className="text-sub">{p.time}</p>
                   {s.location && <p className="text-caption text-muted">{s.location}</p>}
                 </div>
               </li>
             );
-          })}
-        </ul>
+          }}
+        </MonthList>
       )}
     </>
   );
@@ -352,12 +353,34 @@ async function AssociateSessions({ member }: { member: NonNullable<MemberContext
 const LIST = "rounded-card border border-line bg-card px-4";
 const ROW = "flex items-center gap-3 border-b border-line-soft py-3 last:border-0";
 
-function DayCell({ month, day, weekday }: { month: number; day: number; weekday: string }) {
+function DayCell({ month, day, weekday, dim }: { month: number; day: number; weekday: string; dim?: boolean }) {
   return (
-    <div className="w-9 shrink-0 text-center leading-tight" aria-label={`${month}월 ${day}일 ${weekday}요일`}>
-      <p className="text-title font-strong">{day}</p>
-      <p className="text-caption text-muted">{weekday}</p>
+    <div className={`h-fit w-11 shrink-0 rounded-card py-1.5 text-center leading-tight ${dim ? "bg-neutral" : "bg-brand-soft"}`} aria-label={`${month}월 ${day}일 ${weekday}요일`}>
+      <p className={`text-title font-strong ${dim ? "text-muted" : "text-brand"}`}>{day}</p>
+      <p className={`text-caption ${dim ? "text-muted" : "text-brand"}`}>{weekday}</p>
     </div>
+  );
+}
+
+/** 목록 안에서 월이 바뀌는 지점마다 `12월` 머리글을 넣는다 */
+function MonthList<T extends { id: string }>({ items, startsAt, children }: { items: T[]; startsAt: (item: T) => string | null; children: (item: T) => React.ReactNode }) {
+  const monthOf = (item: T) => {
+    const iso = startsAt(item);
+    return iso ? kstParts(iso).m : null;
+  };
+  return (
+    <ul className={LIST}>
+      {items.map((item, i) => {
+        const month = monthOf(item);
+        const showMonth = month !== null && (i === 0 || month !== monthOf(items[i - 1]));
+        return (
+          <Fragment key={item.id}>
+            {showMonth && <li className="border-b border-line-soft pb-1.5 pt-3 text-caption font-strong text-muted">{month}월</li>}
+            {children(item)}
+          </Fragment>
+        );
+      })}
+    </ul>
   );
 }
 
