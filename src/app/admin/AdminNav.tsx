@@ -10,11 +10,11 @@ const ICONS = {
   settings: <path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4" />,
 };
 
-const ITEMS = [
+const ITEMS: { href: string; label: string; short?: string; icon: React.ReactNode; mobile: boolean }[] = [
   { href: "/admin/sessions", label: "훈련 일정", icon: ICONS.sessions, mobile: true },
   { href: "/admin/members", label: "멤버 관리", icon: ICONS.members, mobile: true },
   { href: "/admin/dues", label: "회비 승인", icon: ICONS.dues, mobile: true },
-  { href: "/admin/settings", label: "그룹 · 분류 설정", icon: ICONS.settings, mobile: false },
+  { href: "/admin/settings", label: "그룹 · 분류 설정", short: "설정", icon: ICONS.settings, mobile: true },
 ];
 
 const Icon = ({ d }: { d: React.ReactNode }) => (
@@ -49,14 +49,14 @@ export function SidebarNav() {
   );
 }
 
-/** 모바일 하단 탭 (3개). 그룹 · 분류 설정은 멤버 관리 화면에서 들어감 */
+/** 모바일 하단 탭 (4개). 라벨이 긴 항목은 짧은 이름(short)을 쓴다 */
 export function BottomNav() {
   const pathname = usePathname();
   return (
     <nav aria-label="운영진 메뉴" className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
       <ul className="mx-auto flex max-w-[480px]">
         {ITEMS.filter((it) => it.mobile).map((it) => {
-          const active = pathname.startsWith(it.href) || (it.href === "/admin/members" && pathname.startsWith("/admin/settings"));
+          const active = pathname.startsWith(it.href);
           return (
             <li key={it.href} className="flex-1">
               <Link
@@ -65,7 +65,7 @@ export function BottomNav() {
                 className={`flex h-14 flex-col items-center justify-center gap-0.5 text-[0.75rem] ${active ? "font-strong text-brand" : "text-muted"}`}
               >
                 <Icon d={it.icon} />
-                {it.label}
+                {it.short ?? it.label}
               </Link>
             </li>
           );

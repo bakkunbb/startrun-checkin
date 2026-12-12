@@ -69,8 +69,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
         </div>
 
         <p className="text-caption text-muted">
-          정회원 = {quarterLabel(cur)} 회비 승인. 그룹 배지를 누르면 그룹을 바꿀 수 있어요.{" "}
-          <Link href="/admin/settings" className="font-strong text-brand underline underline-offset-4 lg:hidden">그룹 · 분류 설정</Link>
+          정회원 = {quarterLabel(cur)} 회비 승인. 그룹 배지를 누르면 그룹을 바꿀 수 있어요.
         </p>
 
         {shown.length === 0 && (
@@ -83,7 +82,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
           {shown.map((m) => (
             <li key={m.id} className="flex items-center gap-3 border-b border-line-soft px-4 py-3 last:border-0 lg:px-5">
               <Link href={`/admin/members/${m.id}`} className="min-w-0 flex-1" aria-label={`${m.name} 기록 보기`}>
-                <p className="flex flex-wrap items-center gap-x-2 text-title font-strong">
+                <p className="flex flex-wrap items-center gap-x-2 text-body font-strong">
                   {m.name}
                   <span className={`rounded-full px-2 py-0.5 text-caption font-strong ${m.active ? "bg-brand-soft text-brand" : "bg-neutral text-muted"}`}>
                     {m.active ? "정회원" : "준회원"}
