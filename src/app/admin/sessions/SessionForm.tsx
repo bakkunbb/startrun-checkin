@@ -26,18 +26,35 @@ export function SessionForm({ initial, categories, groups }: {
   groups: Option[];
 }) {
   const [state, action] = useActionState<SessionFormState, FormData>(saveSession, {});
-  const [category, setCategory] = useState(initial.categoryId);
-  const [useGroupValues, setUseGroupValues] = useState(Object.keys(initial.groupValues).length > 0);
-  const [cancelled, setCancelled] = useState(initial.cancelled);
-  const isEdit = !!initial.id;
+  const sessionId = state.id ?? initial.id;
 
   return (
     <form action={action} noValidate className="flex flex-col gap-6">
-      {initial.id && <input type="hidden" name="id" value={initial.id} />}
+      {sessionId && <input type="hidden" name="id" value={sessionId} />}
       {state.error && <Notice tone="error">{state.error}</Notice>}
+      {/* 오류로 돌아오면 방금 보낸 값으로 칸을 다시 그린다. React가 제출 뒤 폼을 초기값으로 되돌려서
+          직접 입력한 글자뿐 아니라 분류·토글 같은 선택도 사라지기 때문이다 */}
+      <Fields key={state.nonce ?? "init"} state={state} initial={initial} categories={categories} groups={groups} isEdit={!!sessionId} />
+    </form>
+  );
+}
 
+function Fields({ state, initial, categories, groups, isEdit }: {
+  state: SessionFormState;
+  initial: SessionFormValues;
+  categories: Option[];
+  groups: Option[];
+  isEdit: boolean;
+}) {
+  const v = state.values ?? { title: initial.title, categoryId: initial.categoryId, details: initial.details, location: initial.location, date: initial.date, time: initial.time, groupValues: initial.groupValues, useGroupValues: Object.keys(initial.groupValues).length > 0, cancelled: initial.cancelled };
+  const [category, setCategory] = useState(v.categoryId);
+  const [useGroupValues, setUseGroupValues] = useState(v.useGroupValues);
+  const [cancelled, setCancelled] = useState(v.cancelled);
+
+  return (
+    <>
       <Field label="기본 타이틀" hint="정회원 모두에게 보여요" htmlFor="title">
-        <TextInput id="title" name="title" placeholder="예: 400m 인터벌" defaultValue={initial.title} required />
+        <TextInput id="title" name="title" placeholder="예: 400m 인터벌" defaultValue={v.title} required />
       </Field>
 
       <fieldset className="flex flex-col gap-2">
@@ -65,7 +82,7 @@ export function SessionForm({ initial, categories, groups }: {
       </fieldset>
 
       <Field label="추가 내용" hint="체크인한 멤버에게만 보여요" htmlFor="details">
-        <TextInput id="details" name="details" placeholder="예: 10set / 회복 200m" defaultValue={initial.details} />
+        <TextInput id="details" name="details" placeholder="예: 10set / 회복 200m" defaultValue={v.details} />
       </Field>
 
       <section className="flex flex-col gap-4 rounded-card border border-line bg-card p-4">
@@ -81,7 +98,7 @@ export function SessionForm({ initial, categories, groups }: {
             {groups.map((g) => (
               <div key={g.id} className="flex items-center gap-3 border-b border-line-soft pb-3 last:border-0 last:pb-0">
                 <label htmlFor={`gv_${g.id}`} className="w-12 shrink-0 text-body font-strong text-brand">{g.name}</label>
-                <TextInput id={`gv_${g.id}`} name={`gv_${g.id}`} placeholder="예: 95초" defaultValue={initial.groupValues[g.id] ?? ""} />
+                <TextInput id={`gv_${g.id}`} name={`gv_${g.id}`} placeholder="예: 95초" defaultValue={v.groupValues[g.id] ?? ""} />
               </div>
             ))}
           </div>
@@ -89,16 +106,16 @@ export function SessionForm({ initial, categories, groups }: {
       </section>
 
       <Field label="장소" htmlFor="location">
-        <TextInput id="location" name="location" placeholder="예: 반포 한강공원" defaultValue={initial.location} required />
+        <TextInput id="location" name="location" placeholder="예: 반포 한강공원" defaultValue={v.location} required />
       </Field>
 
       {/* 휴대폰은 날짜·시간을 위아래로 (기본 날짜 칸이 넓어서 나란히 두면 겹침) */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-3">
         <Field label="날짜" htmlFor="date">
-          <TextInput id="date" name="date" type="date" defaultValue={initial.date} required className="min-w-0 appearance-none" />
+          <TextInput id="date" name="date" type="date" defaultValue={v.date} required className="min-w-0 appearance-none" />
         </Field>
         <Field label="시간" htmlFor="time">
-          <TextInput id="time" name="time" type="time" step={300} defaultValue={initial.time} required className="min-w-0 appearance-none" />
+          <TextInput id="time" name="time" type="time" step={300} defaultValue={v.time} required className="min-w-0 appearance-none" />
         </Field>
       </div>
 
@@ -130,7 +147,7 @@ export function SessionForm({ initial, categories, groups }: {
           <p className="text-center text-caption text-muted">훈련 분류를 골라주세요</p>
         </div>
       )}
-    </form>
+    </>
   );
 }
 

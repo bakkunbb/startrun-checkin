@@ -48,22 +48,25 @@ export async function cancelDuesRequest(quarter: string): Promise<{ error?: stri
   return {};
 }
 
-export type RecordsState = { error?: string; saved?: boolean };
+export type RecordsState = { error?: string; saved?: boolean; fields?: Record<string, string> };
 
 /** 최고 기록 수정. 그룹은 바뀌지 않는다(운영진만 변경) */
 export async function saveRecords(_prev: RecordsState, formData: FormData): Promise<RecordsState> {
   const member = await getMember();
   if (!member) return { error: "다시 로그인해 주세요." };
 
-  const parsed = readRecords((k) => String(formData.get(k) ?? "").trim());
-  if (!parsed.records) return { error: parsed.error };
+  const get = (k: string) => String(formData.get(k) ?? "").trim();
+  // 오류가 나도 입력한 값이 사라지지 않도록 그대로 돌려준다
+  const fields = Object.fromEntries(["k10", "half", "full"].flatMap((p) => ["h", "m", "s"].map((u) => [`${p}_${u}`, get(`${p}_${u}`)])));
+  const parsed = readRecords(get);
+  if (!parsed.records) return { error: parsed.error, fields };
   const { k10, half, full } = parsed.records;
 
   const { error } = await member.supabase
     .from("profiles")
     .update({ pb_10k_s: k10, pb_half_s: half, pb_full_s: full })
     .eq("id", member.userId);
-  if (error) return { error: "저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요." };
+  if (error) return { error: "저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요.", fields };
 
   revalidatePath("/me");
   return { saved: true };

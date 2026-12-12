@@ -76,13 +76,16 @@ type Parts = { h?: string; m?: string; s?: string };
 /** 최고 기록 수정 폼 */
 export function RecordsForm({ initial }: { initial: { k10: Parts; half: Parts; full: Parts } }) {
   const [state, action] = useActionState<RecordsState, FormData>(saveRecords, {});
+  // 오류로 돌아왔으면 방금 입력한 값을, 아니면 저장된 값을 보여 준다 (React가 제출 뒤 폼을 초기값으로 되돌리므로)
+  const f = state.fields;
+  const valuesOf = (k: string, saved: Parts): Parts => (f ? { h: f[`${k}_h`], m: f[`${k}_m`], s: f[`${k}_s`] } : saved);
   return (
     <form action={action} className="flex flex-col gap-4">
       {state.error && <Notice tone="error">{state.error}</Notice>}
       {state.saved && <Notice tone="success">저장했어요.</Notice>}
-      <RecordInput prefix="k10" title="10km" values={initial.k10} />
-      <RecordInput prefix="half" title="하프" values={initial.half} />
-      <RecordInput prefix="full" title="풀코스" values={initial.full} />
+      <RecordInput prefix="k10" title="10km" values={valuesOf("k10", initial.k10)} />
+      <RecordInput prefix="half" title="하프" values={valuesOf("half", initial.half)} />
+      <RecordInput prefix="full" title="풀코스" values={valuesOf("full", initial.full)} />
       <p className="text-caption text-muted">기록을 바꿔도 그룹은 그대로예요. 그룹은 운영진이 정해요.</p>
       <SubmitButton pendingText="저장하는 중…">기록 저장</SubmitButton>
     </form>

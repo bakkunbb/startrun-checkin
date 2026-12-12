@@ -5,7 +5,20 @@ import { redirect } from "next/navigation";
 import { getMember } from "@/lib/member";
 import { kstToIso } from "@/lib/format";
 
-export type SessionFormState = { error?: string };
+/** 입력값 되돌려주기: 오류가 나도 폼이 비워지지 않도록, 보낸 값을 그대로 돌려준다 */
+export type SessionFormEcho = {
+  title: string;
+  categoryId: string;
+  details: string;
+  location: string;
+  date: string;
+  time: string;
+  groupValues: Record<string, string>;
+  useGroupValues: boolean;
+  cancelled: boolean;
+};
+/** nonce: 응답마다 달라지는 값. 폼을 새 값으로 다시 그릴 때 key로 쓴다 */
+export type SessionFormState = { error?: string; values?: SessionFormEcho; id?: string; nonce?: string };
 
 /**
  * 훈련 일정 등록·수정 (id가 있으면 수정).
@@ -27,12 +40,25 @@ export async function saveSession(_prev: SessionFormState, formData: FormData): 
   const details = get("details");
   const useGroupValues = formData.get("use_group_values") === "on";
 
-  if (!title) return { error: "기본 타이틀을 입력해 주세요." };
-  if (!categoryId) return { error: "훈련 분류를 골라주세요." };
-  if (!date || !time) return { error: "날짜와 시간을 입력해 주세요." };
-  if (!location) return { error: "장소를 입력해 주세요." };
+  const echo: SessionFormEcho = {
+    title,
+    categoryId,
+    details,
+    location,
+    date,
+    time,
+    groupValues: Object.fromEntries([...formData.entries()].filter(([k]) => k.startsWith("gv_")).map(([k, v]) => [k.slice(3), String(v)])),
+    useGroupValues,
+    cancelled: formData.get("cancelled") === "on",
+  };
+  const fail = (error: string, savedId?: string): SessionFormState => ({ error, values: echo, id: savedId || undefined, nonce: String(Date.now()) });
+
+  if (!title) return fail("기본 타이틀을 입력해 주세요.");
+  if (!categoryId) return fail("훈련 분류를 골라주세요.");
+  if (!date || !time) return fail("날짜와 시간을 입력해 주세요.");
+  if (!location) return fail("장소를 입력해 주세요.");
   const startsAt = kstToIso(date, time);
-  if (Number.isNaN(Date.parse(startsAt))) return { error: "날짜와 시간을 다시 확인해 주세요." };
+  if (Number.isNaN(Date.parse(startsAt))) return fail("날짜와 시간을 다시 확인해 주세요.");
 
   const base = { title, location, starts_at: startsAt, category_id: categoryId };
   let sessionId = id;
@@ -45,14 +71,14 @@ export async function saveSession(_prev: SessionFormState, formData: FormData): 
       .from("training_sessions")
       .update({ ...base, cancelled_at: cancelled ? (cur?.cancelled_at ?? new Date().toISOString()) : null })
       .eq("id", id);
-    if (error) return { error: "저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요." };
+    if (error) return fail("저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요.", id);
   } else {
     const { data, error } = await supabase
       .from("training_sessions")
       .insert({ ...base, created_by: userId })
       .select("id")
       .single();
-    if (error || !data) return { error: "등록하지 못했어요. 잠시 뒤에 다시 시도해 주세요." };
+    if (error || !data) return fail("등록하지 못했어요. 잠시 뒤에 다시 시도해 주세요.");
     sessionId = data.id;
   }
 
@@ -71,7 +97,8 @@ export async function saveSession(_prev: SessionFormState, formData: FormData): 
   const insRes = values.length ? await supabase.from("session_group_values").insert(values) : { error: null };
 
   if (detailRes.error || delRes.error || insRes.error) {
-    return { error: "기본 정보는 저장됐지만 추가 내용이나 그룹별 값을 저장하지 못했어요. 다시 저장해 주세요." };
+    // 새로 등록한 경우에도 id를 돌려줘서, 다시 저장하면 중복 등록이 아니라 수정으로 처리된다
+    return fail("기본 정보는 저장됐지만 추가 내용이나 그룹별 값을 저장하지 못했어요. 다시 저장해 주세요.", sessionId);
   }
 
   revalidatePath("/admin/sessions");
