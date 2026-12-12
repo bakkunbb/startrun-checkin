@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { ACCEPT, prepareImage, type PreparedImage } from "@/lib/image";
+import { ACCEPT, newId, prepareImage, type PreparedImage } from "@/lib/image";
 import { commitScreenshots, deleteRecord } from "./actions";
 
 const BUCKET = "activity-screenshots";
@@ -37,7 +37,7 @@ export function RecordForm({ sessionId, userId, recordId, existing }: { sessionI
     for (const f of picked) {
       try {
         const image = await prepareImage(f);
-        next.push({ key: crypto.randomUUID(), image, preview: URL.createObjectURL(image.blob) });
+        next.push({ key: newId(), image, preview: URL.createObjectURL(image.blob) });
       } catch (e) {
         problems.push(e instanceof Error ? e.message : "사진을 읽지 못했어요.");
       }
@@ -60,7 +60,7 @@ export function RecordForm({ sessionId, userId, recordId, existing }: { sessionI
     if (working || total === 0 || !changed) return;
     setError(undefined);
     const supabase = createClient();
-    const id = recordId ?? crypto.randomUUID();
+    const id = recordId ?? newId();
 
     // 남아 있는 순번을 피해 새 사진에 1~5번을 붙인다
     const used = new Set(kept.map((k) => k.idx));
