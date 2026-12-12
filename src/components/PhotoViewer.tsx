@@ -11,7 +11,10 @@ export function PhotoViewer({ items, index, onChange, onClose }: { items: PhotoI
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        e.preventDefault(); // 뒤에 열린 팝업(dialog)까지 같이 닫히지 않게
+        onClose();
+      }
       if (e.key === "ArrowLeft" && index > 0) onChange(index - 1);
       if (e.key === "ArrowRight" && index < items.length - 1) onChange(index + 1);
     }

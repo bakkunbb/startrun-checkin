@@ -95,6 +95,9 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
                   {m.nextStatus === "pending" && " · 다음 분기 승인 대기"}
                 </p>
               </Link>
+              <Link href={`/admin/members/${m.id}`} aria-hidden tabIndex={-1} className="-mr-1 flex h-11 w-7 shrink-0 items-center justify-center text-faint">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+              </Link>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <GroupPicker memberId={m.id} memberName={m.name} groupId={m.group_id} groups={groups ?? []} />
               </div>
