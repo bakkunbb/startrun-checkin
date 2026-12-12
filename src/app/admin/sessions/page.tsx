@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { requireStaff } from "@/lib/member";
 import { kstParts } from "@/lib/format";
-import { DayTile } from "@/components/DayTile";
+import { DayTile, MonthHeader } from "@/components/DayTile";
 import { AdminHeader } from "../AdminHeader";
 import { AdminRoster, type AdminRosterGroup } from "./AdminRoster";
 
@@ -175,7 +175,7 @@ export default async function AdminSessionsPage() {
         const showMonth = i === 0 || month !== kstParts(items[i - 1].starts_at).m;
         return (
           <Fragment key={s.id}>
-            {showMonth && <li className="border-b border-line-soft pb-1.5 pt-3 text-caption font-strong text-muted">{month}월</li>}
+            {showMonth && <MonthHeader month={month} first={i === 0} />}
             {row(s, isPast)}
           </Fragment>
         );

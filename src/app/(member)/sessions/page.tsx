@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { DayTile } from "@/components/DayTile";
+import { DayTile, MonthHeader } from "@/components/DayTile";
 import Link from "next/link";
 import { requireMember, type MemberContext } from "@/lib/member";
 import { daysUntil, kstParts } from "@/lib/format";
@@ -367,7 +367,7 @@ function MonthList<T extends { id: string }>({ items, startsAt, children }: { it
         const showMonth = month !== null && (i === 0 || month !== monthOf(items[i - 1]));
         return (
           <Fragment key={item.id}>
-            {showMonth && <li className="border-b border-line-soft pb-1.5 pt-3 text-caption font-strong text-muted">{month}월</li>}
+            {showMonth && <MonthHeader month={month} first={i === 0} />}
             {children(item)}
           </Fragment>
         );
