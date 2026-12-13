@@ -30,8 +30,10 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 
 ## 다음 단계
 
-1. (후순위) 기록 올리기 2단계: Suunto `.json` 파싱, Garmin 연동
-2. 전체 화면이 끝나면 `web-design-guidelines` 검수 → 실서비스 공개 준비
+1. 실서비스 공개 준비: GitHub 자동 배포 연결, 데모 계정 정리, 환경 변수·도메인·가입 정책 점검
+2. (후순위) 기록 올리기 2단계: Suunto `.json` 파싱, Garmin 연동
+
+이전 주소 `startrun-admin.vercel.app`은 이미 공유한 링크를 위해 일부러 남겨 둔 별칭이다(지우지 않는다).
 
 ## 문서
 
