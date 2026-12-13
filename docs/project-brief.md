@@ -112,7 +112,7 @@ StartRun은 실제로 활동 중인 러닝 크루. **화/목/토 주 3회** 모�
 - **메일 발송 설정(커스텀 SMTP)**: Supabase 기본 메일은 프로젝트 팀원 주소로만, 시간당 몇 통만 보낸다 → 회원 가입 인증·비밀번호 찾기 메일이 실제 회원에게 가려면 Resend 같은 메일 서비스 연결 필요
 - **인증 메일 주소 설정**: Supabase Auth의 Site URL·Redirect URL을 실제 서비스 주소로 (`/auth/callback`)
 - **운영진용 CSV 내보내기**: 분기 출석·회비 현황. 개발자가 아니어도 열어볼 수 있는 운영 기록
-- **웹 호스팅 결정**: Vercel Hobby는 비상업 개인 용도만 허용 → Vercel Pro($20/월) 또는 상업 이용이 허용되는 다른 호스팅. 시연용으로 Vercel Hobby에 배포해 둠(https://startrun-admin.vercel.app). 정식 공개 때 요금제 결정, 데모 계정 삭제
+- **웹 호스팅 결정**: Vercel Hobby는 비상업 개인 용도만 허용 → Vercel Pro($20/월) 또는 상업 이용이 허용되는 다른 호스팅. 시연용으로 Vercel Hobby에 배포해 둠(https://startrun-checkin.vercel.app). 정식 공개 때 요금제 결정, 데모 계정 삭제
 - **Garmin Connect Developer Program 신청**: 공개 직후, 클럽 비영리단체 등록 명의로. Garmin 연동 자체는 승인 후 업데이트로 추가 (아래 열린 질문의 확인 사항 포함)
 
 ## 열린 질문

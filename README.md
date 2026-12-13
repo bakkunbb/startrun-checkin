@@ -1,4 +1,4 @@
-# StartRun Admin
+# StartRun Checkin
 
 StartRun 러닝 크루의 훈련 일정 공지·참석(RSVP), QR 체크인 출석, 훈련 기록 업로드, 운영 관리를 위한 웹 서비스.
 
