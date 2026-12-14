@@ -1,19 +1,7 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireMember } from "@/lib/member";
 
 export default async function Home() {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-
-  if (!data.user) {
-    redirect("/login");
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", data.user.id)
-    .single();
-
-  redirect(profile?.role === "staff" ? "/admin/sessions" : "/sessions");
+  const member = await requireMember();
+  redirect(member.isStaff ? "/admin/sessions" : "/sessions");
 }

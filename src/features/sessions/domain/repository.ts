@@ -29,7 +29,20 @@ export type CheckinPoster = {
   token: string;
 };
 
+/** 정회원 훈련 탭에 필요한 것. 참석은 모두의 것(이름 포함), 출석·기록은 보는 사람 것만 */
+export type MemberScheduleSource = {
+  /** 시작 시각 오름차순 */
+  sessions: Session[];
+  rsvps: NamedRsvp[];
+  attendances: Attendance[];
+  details: SessionDetail[];
+  groupValues: GroupValue[];
+  records: ActivityRecordRef[];
+};
+
 export interface SessionRepository {
+  /** 훈련과 딸린 것을 한 번에 읽는다(화면이 기다리는 왕복을 줄이려고) */
+  loadMemberSchedule(sinceIso: string, viewerId: string): Promise<MemberScheduleSource>;
   /** 시작 시각 오름차순 */
   listSessionsSince(sinceIso: string): Promise<Session[]>;
   /** 시작 시각 오름차순 */
@@ -38,13 +51,10 @@ export interface SessionRepository {
   listGroups(): Promise<Named[]>;
   listPeople(): Promise<Person[]>;
   listRsvps(sessionIds: string[]): Promise<Rsvp[]>;
-  listNamedRsvps(sessionIds: string[]): Promise<NamedRsvp[]>;
-  /** memberId를 주면 그 사람 것만 */
-  listAttendances(sessionIds: string[], memberId?: string): Promise<Attendance[]>;
+  listAttendances(sessionIds: string[]): Promise<Attendance[]>;
   listDetails(sessionIds: string[]): Promise<SessionDetail[]>;
   listGroupValues(sessionIds: string[]): Promise<GroupValue[]>;
-  /** memberId를 주면 그 사람 것만 */
-  listRecords(sessionIds: string[], memberId?: string): Promise<ActivityRecordRef[]>;
+  listRecords(sessionIds: string[]): Promise<ActivityRecordRef[]>;
 
   /** 정렬 순서대로, 보관된 분류 포함 */
   listCategories(): Promise<{ id: string; name: string; archived: boolean }[]>;

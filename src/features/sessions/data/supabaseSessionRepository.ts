@@ -7,22 +7,54 @@ import type { SessionFields } from "../domain/sessionInput";
 
 const toRow = (f: SessionFields) => ({ title: f.title, location: f.location, starts_at: f.startsAt, category_id: f.categoryId });
 
+const SESSION_COLUMNS = "id, starts_at, location, title, cancelled_at, training_categories(name)";
+
+type SessionRow = {
+  id: string;
+  starts_at: string;
+  location: string;
+  title: string;
+  cancelled_at: string | null;
+  training_categories: { name: string } | null;
+};
+
+const toSession = (s: SessionRow) => ({
+  id: s.id,
+  startsAt: s.starts_at,
+  location: s.location,
+  title: s.title,
+  categoryName: s.training_categories?.name ?? null,
+  cancelled: !!s.cancelled_at,
+});
+
 export function makeSessionRepository(db: SupabaseClient<Database>): SessionRepository {
   return {
-    async listSessionsSince(sinceIso) {
+    async loadMemberSchedule(sinceIso, viewerId) {
       const { data } = await db
         .from("training_sessions")
-        .select("id, starts_at, location, title, cancelled_at, training_categories(name)")
+        .select(
+          `${SESSION_COLUMNS}, session_details(details), session_group_values(group_id, value), rsvps(member_id, profiles(name, group_id)), attendances(member_id), activity_records(id, member_id)`,
+        )
         .gte("starts_at", sinceIso)
+        .eq("attendances.member_id", viewerId)
+        .eq("activity_records.member_id", viewerId)
         .order("starts_at");
-      return (data ?? []).map((s) => ({
-        id: s.id,
-        startsAt: s.starts_at,
-        location: s.location,
-        title: s.title,
-        categoryName: s.training_categories?.name ?? null,
-        cancelled: !!s.cancelled_at,
-      }));
+      const rows = data ?? [];
+      return {
+        sessions: rows.map(toSession),
+        rsvps: rows.flatMap((s) =>
+          s.rsvps.map((r) => ({ sessionId: s.id, memberId: r.member_id, name: r.profiles?.name ?? "", groupId: r.profiles?.group_id ?? null })),
+        ),
+        attendances: rows.flatMap((s) => s.attendances.map((a) => ({ sessionId: s.id, memberId: a.member_id }))),
+        details: rows.flatMap((s) => (s.session_details ? [{ sessionId: s.id, details: s.session_details.details }] : [])),
+        groupValues: rows.flatMap((s) => s.session_group_values.map((v) => ({ sessionId: s.id, groupId: v.group_id, value: v.value }))),
+        records: rows.flatMap((s) => s.activity_records.map((r) => ({ id: r.id, sessionId: s.id, memberId: r.member_id }))),
+      };
+    },
+
+    async listSessionsSince(sinceIso) {
+      const { data } = await db.from("training_sessions").select(SESSION_COLUMNS).gte("starts_at", sinceIso).order("starts_at");
+      return (data ?? []).map(toSession);
     },
 
     async listSlotsSince(sinceIso) {
@@ -48,19 +80,8 @@ export function makeSessionRepository(db: SupabaseClient<Database>): SessionRepo
       return (data ?? []).map((r) => ({ sessionId: r.session_id, memberId: r.member_id }));
     },
 
-    async listNamedRsvps(sessionIds) {
-      const { data } = await db.from("rsvps").select("session_id, member_id, profiles(name, group_id)").in("session_id", sessionIds);
-      return (data ?? []).map((r) => ({
-        sessionId: r.session_id,
-        memberId: r.member_id,
-        name: r.profiles?.name ?? "",
-        groupId: r.profiles?.group_id ?? null,
-      }));
-    },
-
-    async listAttendances(sessionIds, memberId) {
-      const query = db.from("attendances").select("session_id, member_id").in("session_id", sessionIds);
-      const { data } = await (memberId ? query.eq("member_id", memberId) : query);
+    async listAttendances(sessionIds) {
+      const { data } = await db.from("attendances").select("session_id, member_id").in("session_id", sessionIds);
       return (data ?? []).map((a) => ({ sessionId: a.session_id, memberId: a.member_id }));
     },
 
@@ -74,9 +95,8 @@ export function makeSessionRepository(db: SupabaseClient<Database>): SessionRepo
       return (data ?? []).map((v) => ({ sessionId: v.session_id, groupId: v.group_id, value: v.value }));
     },
 
-    async listRecords(sessionIds, memberId) {
-      const query = db.from("activity_records").select("id, session_id, member_id").in("session_id", sessionIds);
-      const { data } = await (memberId ? query.eq("member_id", memberId) : query);
+    async listRecords(sessionIds) {
+      const { data } = await db.from("activity_records").select("id, session_id, member_id").in("session_id", sessionIds);
       return (data ?? []).map((r) => ({ id: r.id, sessionId: r.session_id, memberId: r.member_id }));
     },
 

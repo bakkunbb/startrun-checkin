@@ -32,10 +32,7 @@ export type MemberSchedule = {
 
 export type ScheduleViewer = { userId: string; groupId: string | null; isActive: boolean };
 
-type Repo = Pick<
-  SessionRepository,
-  "listSessionsSince" | "listNamedRsvps" | "listGroups" | "listAttendances" | "listDetails" | "listGroupValues" | "listRecords"
->;
+type Repo = Pick<SessionRepository, "loadMemberSchedule" | "listGroups">;
 
 const kstDay = (iso: string) => {
   const k = kstParts(iso);
@@ -43,18 +40,12 @@ const kstDay = (iso: string) => {
 };
 
 export async function getMemberSchedule(repo: Repo, viewer: ScheduleViewer, now: number): Promise<MemberSchedule> {
-  const sessions = await repo.listSessionsSince(daysAgoIso(now, PAST_DAYS));
-  const ids = sessions.map((s) => s.id);
+  const [{ sessions, rsvps, attendances, details, groupValues: values, records }, groups] = await Promise.all([
+    repo.loadMemberSchedule(daysAgoIso(now, PAST_DAYS), viewer.userId),
+    repo.listGroups(),
+  ]);
   const split = splitByUpcoming(sessions, now);
 
-  const [rsvps, groups, attendances, details, values, records] = await Promise.all([
-    repo.listNamedRsvps(split.upcoming.map((s) => s.id)),
-    repo.listGroups(),
-    repo.listAttendances(ids, viewer.userId),
-    repo.listDetails(ids),
-    repo.listGroupValues(ids),
-    repo.listRecords(ids, viewer.userId),
-  ]);
   const attended = new Set(attendances.map((a) => a.sessionId));
   const recorded = new Set(records.map((r) => r.sessionId));
   const detailOf = new Map(details.map((d) => [d.sessionId, d.details]));

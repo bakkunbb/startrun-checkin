@@ -6,12 +6,14 @@ export type MemberContext = Awaited<ReturnType<typeof loadMember>>;
 
 async function loadMember() {
   const supabase = await createClient();
-  const { data: userData } = await supabase.auth.getUser();
-  const user = userData.user;
-  if (!user) return null;
+  // 토큰 서명만 검증한다(Auth 서버 왕복 없음). 계정 삭제·강제 로그아웃은 토큰이 만료돼야 반영된다
+  const { data: auth } = await supabase.auth.getClaims();
+  const claims = auth?.claims;
+  if (!claims) return null;
+  const userId = claims.sub;
 
   const [{ data: profile }, { data: isActive }] = await Promise.all([
-    supabase.from("profiles").select("id, name, role, group_id, groups(name)").eq("id", user.id).single(),
+    supabase.from("profiles").select("id, name, role, group_id, groups(name)").eq("id", userId).single(),
     supabase.rpc("is_active_member"),
   ]);
   if (!profile) return null;
@@ -19,8 +21,8 @@ async function loadMember() {
   const isStaff = profile.role === "staff";
   return {
     supabase,
-    userId: user.id,
-    email: user.email ?? "",
+    userId,
+    email: claims.email ?? "",
     name: profile.name,
     groupId: profile.group_id,
     groupName: profile.groups?.name ?? null,

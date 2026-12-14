@@ -136,18 +136,20 @@ describe("getMemberSchedule", () => {
     id, startsAt: at(ms), location: "", title: id, categoryName: null, cancelled,
   });
   const repo = {
-    listSessionsSince: async () => [
-      session("old", -48 * HOUR),
-      session("today", -2 * HOUR),
-      session("cancelled", 24 * HOUR, true),
-      session("next", 48 * HOUR),
-    ],
-    listNamedRsvps: async () => [],
+    loadMemberSchedule: async () => ({
+      sessions: [
+        session("old", -48 * HOUR),
+        session("today", -2 * HOUR),
+        session("cancelled", 24 * HOUR, true),
+        session("next", 48 * HOUR),
+      ],
+      rsvps: [],
+      attendances: [{ sessionId: "today", memberId: "me" }],
+      details: [],
+      groupValues: [{ sessionId: "next", groupId: "b", value: "B값" }, { sessionId: "next", groupId: "a", value: "A값" }],
+      records: [],
+    }),
     listGroups: async () => groups,
-    listAttendances: async () => [{ sessionId: "today", memberId: "me" }],
-    listDetails: async () => [],
-    listGroupValues: async () => [{ sessionId: "next", groupId: "b", value: "B값" }, { sessionId: "next", groupId: "a", value: "A값" }],
-    listRecords: async () => [],
   } satisfies Partial<SessionRepository>;
 
   it("오늘 출석·다음·나머지·지난 훈련으로 나눈다", async () => {

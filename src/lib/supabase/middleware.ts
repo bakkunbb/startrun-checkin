@@ -25,8 +25,9 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // 세션 토큰 갱신 — Server Component는 쿠키를 쓸 수 없으므로 미들웨어가 담당
-  await supabase.auth.getUser();
+  // 세션 토큰 갱신 — Server Component는 쿠키를 쓸 수 없으므로 미들웨어가 담당.
+  // getClaims는 토큰 서명(ES256)을 여기서 검증해 만료 전에는 Auth 서버에 묻지 않는다
+  await supabase.auth.getClaims();
 
   return supabaseResponse;
 }
