@@ -14,7 +14,7 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <AdminHeader title="그룹 · 분류 설정" back="/admin/members" />
+      <AdminHeader title="그룹 · 분류 설정" />
       <main className="grid grid-cols-1 gap-6 px-5 lg:grid-cols-2 lg:items-start lg:px-10">
         <section className="rounded-card border border-line bg-card p-4">
           <h2 className="text-title font-strong">그룹</h2>
