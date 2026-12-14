@@ -52,7 +52,7 @@ if (command === "create") {
   });
   if (error) fail(`계정 생성 실패: ${error.message}`);
 
-  const { error: roleError } = await db.from("profiles").update({ role: "staff" }).eq("id", data.user.id).select("id").single();
+  const { error: roleError } = await db.from("profiles").update({ role: "staff", must_change_password: true }).eq("id", data.user.id).select("id").single();
   if (roleError) {
     // 운영진이 아닌 계정이 남지 않게 되돌린다
     await db.auth.admin.deleteUser(data.user.id);
@@ -67,6 +67,10 @@ if (command === "create") {
 
   const { error } = await db.auth.admin.updateUserById(user.id, { password });
   if (error) fail(`비밀번호 재발급 실패: ${error.message}`);
+
+  // 비밀번호가 바뀌면 DB가 표시를 끄므로, 바꾼 다음에 켠다
+  const { error: flagError } = await db.from("profiles").update({ must_change_password: true }).eq("id", user.id).select("id").single();
+  if (flagError) fail(`비밀번호는 바뀌었지만 변경 요구 표시에 실패했습니다. reset을 다시 실행하세요: ${flagError.message}`);
 }
 
 console.log(`${command === "create" ? "운영진 계정을 만들었습니다." : "비밀번호를 재발급했습니다."}

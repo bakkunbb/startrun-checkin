@@ -135,14 +135,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"group_id": string | null,"id": string,"name": string,"pb_10k_s": number | null,"pb_full_s": number | null,"pb_half_s": number | null,"role": string
+                    "created_at": string,"group_id": string | null,"id": string,"must_change_password": boolean,"name": string,"pb_10k_s": number | null,"pb_full_s": number | null,"pb_half_s": number | null,"role": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"group_id"?: string | null,"id": string,"name": string,"pb_10k_s"?: number | null,"pb_full_s"?: number | null,"pb_half_s"?: number | null,"role"?: string
+                    "created_at"?: string,"group_id"?: string | null,"id": string,"must_change_password"?: boolean,"name": string,"pb_10k_s"?: number | null,"pb_full_s"?: number | null,"pb_half_s"?: number | null,"role"?: string
                   }
                   Update: {
-                    "created_at"?: string,"group_id"?: string | null,"id"?: string,"name"?: string,"pb_10k_s"?: number | null,"pb_full_s"?: number | null,"pb_half_s"?: number | null,"role"?: string
+                    "created_at"?: string,"group_id"?: string | null,"id"?: string,"must_change_password"?: boolean,"name"?: string,"pb_10k_s"?: number | null,"pb_full_s"?: number | null,"pb_half_s"?: number | null,"role"?: string
                   }
                   Relationships: [
                     {

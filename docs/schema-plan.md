@@ -103,6 +103,7 @@
 - `20261211100300_groups_public_read.sql` — 로그인 전 그룹 기준 읽기
 - `20261214000000_session_slots_read_only.sql` — `session_slots` 쓰기 권한 회수
 - `20261214000100_lock_profile_role.sql` — 역할 잠금
+- `20261214000200_must_change_password.sql` — 임시 비밀번호 표시와 해제 트리거
 
 ## 기존 데이터 처리 (결정: A)
 

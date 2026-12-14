@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { makeSettingsRepository } from "@/features/settings/data/supabaseSettingsRepository";
 import { getSettings } from "@/features/settings/domain/usecases/getSettings";
 import { requireStaff } from "@/lib/member";
@@ -31,6 +32,9 @@ export default async function SettingsPage() {
           <p className="mb-4 mt-1 text-caption text-muted">일정 등록 때 고르고, 멤버의 내 기록에서 분류별 횟수로 쓰여요.</p>
           <CategoriesForm initial={categories.map((c) => ({ key: c.id, ...c }))} />
         </section>
+        <Link href="/password" className="flex h-12 items-center justify-center rounded-card border border-line bg-card text-body font-strong text-sub lg:col-span-2">
+          비밀번호 변경
+        </Link>
       </main>
     </>
   );

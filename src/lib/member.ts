@@ -13,7 +13,7 @@ async function loadMember() {
   const userId = claims.sub;
 
   const [{ data: profile }, { data: isActive }] = await Promise.all([
-    supabase.from("profiles").select("id, name, role, group_id, groups(name)").eq("id", userId).single(),
+    supabase.from("profiles").select("id, name, role, group_id, must_change_password, groups(name)").eq("id", userId).single(),
     supabase.rpc("is_active_member"),
   ]);
   if (!profile) return null;
@@ -27,6 +27,8 @@ async function loadMember() {
     groupId: profile.group_id,
     groupName: profile.groups?.name ?? null,
     isStaff,
+    /** 임시 비밀번호를 쓰는 중 */
+    mustChangePassword: profile.must_change_password,
     isActive: isActive === true,
     /** 훈련 내용·참석·체크인을 쓸 수 있는지 (정회원 또는 운영진) */
     canTrain: isStaff || isActive === true,
@@ -48,5 +50,6 @@ export async function requireMember(next?: string) {
 export async function requireStaff() {
   const member = await requireMember();
   if (!member.isStaff) redirect("/sessions");
+  if (member.mustChangePassword) redirect("/password");
   return member;
 }

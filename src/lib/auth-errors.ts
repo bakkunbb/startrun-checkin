@@ -12,6 +12,8 @@ export function authErrorMessage(error: AuthError): string {
       return "이미 가입된 이메일이에요. 로그인해 주세요.";
     case "weak_password":
       return "비밀번호가 너무 짧거나 쉬워요. 6자 이상으로 정해주세요.";
+    case "same_password":
+      return "지금 비밀번호와 다른 비밀번호를 정해 주세요.";
     case "email_address_invalid":
       return "이메일 주소를 다시 확인해 주세요.";
     case "over_email_send_rate_limit":
