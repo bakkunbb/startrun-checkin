@@ -1,5 +1,5 @@
 /** 운영진 아이디는 짐작하기 쉬워서 비밀번호를 길게 받는다 */
-export const STAFF_PASSWORD_MIN = 12;
+export const STAFF_PASSWORD_MIN = 8;
 
 export type PasswordField = "current" | "next" | "confirm";
 
