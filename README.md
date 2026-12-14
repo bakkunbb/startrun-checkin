@@ -1,21 +1,74 @@
 # StartRun Checkin
 
-StartRun 러닝 크루의 훈련 일정 공지·참석(RSVP), QR 체크인 출석, 훈련 기록 업로드, 운영 관리를 위한 웹 서비스.
+러닝 크루의 **훈련 공지 · 참석(RSVP) · QR 출석 · 훈련 기록 · 회원 관리**를 한곳에서 하는 웹 서비스입니다.
+주 3회(화 · 목 · 토) 훈련하는 StartRun 크루가 네이버 카페 글과 댓글로 하던 일을 대신합니다.
 
-- 기획: [docs/project-brief.md](./docs/project-brief.md)
-- 결정 로그: [docs/decisions.md](./docs/decisions.md)
-- 화면 프로토타입: https://claude.ai/artifact/7s2FF1hQpCKPNr9swY1d1N
+- 1인 개발. 기획 · 설계 결정 · 검수는 직접 하고, 구현은 Claude Code와 작은 단위로 나눠 진행했습니다.
+- 2026년 12월 15일부터 크루 베타 필드 테스트 예정입니다. 결과는 베타 뒤에 여기에 적습니다.
+
+![회원 화면 시안: 정회원 훈련 탭, 준회원 훈련 탭, 내 기록 탭](./docs/screens/member.png)
+
+<sub>구현 기준이 된 화면 시안(샘플 데이터).</sub>
+
+## 주요 기능
+
+| 회원 (모바일) | 운영진 (모바일 · 데스크톱) |
+|---|---|
+| 훈련 일정 · 참석 신청 | 일정 등록 · 수정 · 취소 |
+| QR 체크인 출석 | 체크인 QR, 참석 명단 |
+| 훈련 기록 스크린샷 업로드 | 회원 기록 · 출석 확인 |
+| 월별 출석 · 분류별 횟수 | 회원 · 그룹 관리 |
+| 회비 승인 요청 | 회비 승인, 훈련 분류 설정 |
+
+## 설계 결정
+
+- **네이티브 앱 대신 웹**: 스토어 배포 없이 바로 쓰게 하려고 선택했습니다.
+- **QR 체크인은 휴대폰 기본 카메라로**: 앱 안 스캐너 대신 QR에 체크인 주소를 담았습니다. 카메라 권한 요청이 없고 40~50대 회원에게 익숙합니다.
+- **참석과 출석 분리**: 참석은 사전 의사, QR 체크인이 실제 출석입니다. 체크인해야 추가 훈련 내용과 내 그룹 값이 열립니다.
+- **AI 추출 대신 스크린샷 첨부**: 회원 수 × 훈련 빈도를 따지면 Vision API 비용을 계속 감당하기 어려워 원본을 그대로 올립니다.
+- **정회원 여부는 계산**: 이번 분기에 승인된 회비가 있는지로 판단해, 분기가 바뀔 때 손으로 고칠 일이 없습니다.
+
+번복한 것까지 포함한 전체 이력은 [결정 로그](./docs/decisions.md)에 있습니다.
+
+## 구조
+
+```
+src/app/                  화면 · 라우팅 · 서버 액션
+src/features/<기능>/
+  domain/                 타입 · 규칙 · 저장소 인터페이스 · 유스케이스
+  data/                   Supabase 구현
+supabase/migrations/      스키마와 RLS 정책
+```
+
+- `domain`이 Supabase · Next.js · React를 가져오면 lint에서 막힙니다. 규칙은 Vitest 테스트 84개로 고정했습니다.
+- 권한은 Postgres **RLS**로 DB에서 강제합니다. 프로필은 본인과 운영진만 읽고, 참석 명단은 이름 · 그룹만 주는 뷰로 제공합니다. 역할은 앱에서 바꿀 수 없습니다. [권한 표](./docs/schema-plan.md)
+
+## 성능
+
+배포 환경을 한국에서 30회 측정한 중앙값입니다.
+
+| 항목 | 개선 전 | 개선 후 |
+|---|---|---|
+| 로그인한 화면 첫 로드 | 353~428ms | 182~240ms |
+| 탭 전환 요청 | 351~412ms | 175~234ms |
+
+로그인 확인을 토큰 서명 로컬 검증으로 바꾸고(대신 강제 로그아웃은 토큰 만료까지 늦게 반영), 훈련 탭 조회를 한 번으로 합치고, 탭 화면을 30초 캐시했습니다. 함수 리전은 그 전에 DB와 같은 서울로 옮겼습니다.
 
 ## 스택
 
-- Next.js (App Router) + TypeScript
-- Tailwind CSS
-- Supabase (Auth / Postgres / RLS)
+Next.js (App Router) · TypeScript · Tailwind CSS · Supabase (Auth · Postgres · RLS · Storage) · Vercel
 
-## 개발
+## 실행
+
+Supabase 프로젝트를 만들고 `supabase/migrations/`를 적용한 뒤 `.env.local.example`을 `.env.local`로 복사해 값을 채웁니다.
 
 ```bash
-npm run dev
+npm install
+npm run dev    # http://localhost:3000
+npm test
+npm run lint
 ```
 
-[http://localhost:3000](http://localhost:3000)
+## 문서
+
+- [기획](./docs/project-brief.md) · [스키마 설계](./docs/schema-plan.md) · [결정 로그](./docs/decisions.md)

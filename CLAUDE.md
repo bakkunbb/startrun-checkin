@@ -33,7 +33,7 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 - **코드**: Next.js(App Router) + TypeScript + Tailwind + Supabase. 프로토타입 기준으로 다시 구현한 로그인·가입, 회원 화면(훈련 탭·QR 체크인·내 정보), 운영진 화면(훈련 일정 등록·수정·취소·QR·참석 명단, 회원 관리, 회비 승인, 그룹·분류 설정)이 있음. 회원 `내 기록` 탭은 월별 출석 보기까지. 기록 올리기(스크린샷)는 훈련 탭에서 진입하는 전용 화면으로 구현(순토 json은 후순위). 운영진은 훈련 참석 명단과 멤버 상세(`/admin/members/<id>`)에서 멤버 기록을 본다.
 - **DB**: 프로토타입 기준 스키마를 원격에 적용 완료(12/11, 마이그레이션 4개). 설계와 권한 표는 [docs/schema-plan.md](docs/schema-plan.md). `src/lib/supabase/database.types.ts`는 새 스키마로 재생성됨.
 - **회원 화면 디자인 정리 (12/12 적용·검수 완료)**: 토큰 정리, 상단 줄 삭제, 훈련 탭(다음 훈련 크게 + 한 줄 목록 + 참석 명단), 내 기록 탭(월별 출석·분류별 횟수·출석 목록), 내 정보·로그인·가입·체크인. 운영진 화면(`admin/*`)도 같은 토큰으로 정리함(12/12). 시안: [docs/mockups/refine-all.html](docs/mockups/refine-all.html)
-- GitHub private 저장소 `startrun-checkin`.
+- GitHub 공개 저장소 `startrun-checkin`(2026-12-14 전환). 회원 이름·연락처·비밀 키를 커밋하지 않는다.
 - **속도 개선**: 12/14 리팩터링과 함께 배포하고 배포 환경에서 측정 완료(수치는 [docs/decisions.md](docs/decisions.md)).
 - **시연용 배포**: Vercel `bakkun` 팀의 `startrun-checkin` 프로젝트 → https://startrun-checkin.vercel.app (함수 리전은 DB와 같은 서울 `icn1`, `vercel.json`. 지금은 `vercel deploy --prod`로 수동 배포. GitHub 자동 배포는 Vercel GitHub 앱 권한 필요). 데모·시험 계정은 12/14에 모두 삭제함(원격 DB에는 실제 계정만 있음).
 
