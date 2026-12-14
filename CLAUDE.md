@@ -39,11 +39,12 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 
 ## 다음 단계
 
-0. **운영진 계정** (결정은 [docs/decisions.md](docs/decisions.md)): ~~역할 잠금~~(완료) → ~~아이디 로그인 + 계정 생성·비밀번호 재발급 스크립트(`npm run staff`)~~(완료, 배포 전) → ~~비밀번호 변경 화면(`/password`)과 첫 로그인 강제 변경~~(완료, 배포 전) → 배포 후 실제 운영진 계정 생성(1개 만듦, 1개 남음)
-- **배포 전 주의**: `20261214000400_profiles_private.sql`은 원격에 미적용. `supabase db push --remote` 직후 배포한다(이전 코드는 참석 명단 이름이 비어 보임). 적용 후 역할별로 읽히는 범위를 확인한다.
-- **가입 메일**(진행 중): 배포 → Supabase 대시보드에 Gmail SMTP 설정 → `supabase/templates/confirmation.html`을 `Confirm signup` 양식에 붙여 넣기 → 실제 가입 시험. 그 뒤 회원 비밀번호 찾기.
-1. 실서비스 공개 준비: GitHub 자동 배포 연결, ~~데모 계정 정리~~(완료), 환경 변수·도메인·가입 정책 점검
-2. (후순위) 기록 올리기 2단계: Suunto `.json` 파싱, Garmin 연동
+12/14 완료·배포: 역할 잠금, 운영진 아이디 로그인과 `npm run staff`, 첫 로그인 비밀번호 변경, 프로필 읽기 제한, 설정 저장 오류 수정, 테스트 데이터 정리, 가입 메일(Gmail SMTP, 메일 양식은 `supabase/templates/`를 대시보드에 붙여 관리). 실제 가입 메일과 정회원 승인·참석까지 확인함.
+
+1. **회원 비밀번호 찾기**(메일 링크)
+2. 실서비스 공개 준비: 가입 정책(지금은 누구나 가입 가능), 개인정보 수집 안내·동의, Supabase·Vercel 요금제와 백업, 두 번째 운영진 계정
+3. 나중에: GitHub 자동 배포 연결, 도메인 구입과 Resend 전환, 백업 폴더(`../startrun_checkin_backup_20261214`) 삭제
+4. (후순위) 기록 올리기 2단계: Suunto `.json` 파싱, Garmin 연동
 
 이전 주소 `startrun-admin.vercel.app`은 이미 공유한 링크를 위해 일부러 남겨 둔 별칭이다(지우지 않는다).
 
