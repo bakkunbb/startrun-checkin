@@ -86,6 +86,69 @@ describe("saveCategories", () => {
   });
 });
 
+// DB처럼 숨긴 것까지 이름 중복을 막는 저장소. 저장이 끝난 뒤의 상태를 확인한다
+function uniqueNameRepo(existing: Category[], sessions: Record<string, number> = {}) {
+  const store = new Map(existing.map((c) => [c.id, { ...c }]));
+  const taken = (name: string, except?: string) => [...store.values()].some((c) => c.name === name && c.id !== except);
+  let seq = 0;
+  const rename = async (id: string, name: string) => {
+    if (taken(name, id)) return false;
+    store.get(id)!.name = name;
+    return true;
+  };
+  return {
+    state: () => [...store.values()].map((c) => `${c.id}:${c.name}${c.archivedAt ? "(숨김)" : ""}`),
+    listCategories: async () => [...store.values()].map((c) => ({ ...c })),
+    countSessions: async (id: string) => sessions[id] ?? 0,
+    archiveCategory: async (id: string) => ((store.get(id)!.archivedAt = "2026-01-01"), true),
+    deleteCategory: async (id: string) => store.delete(id),
+    renameCategory: rename,
+    updateCategory: async (id: string, { name }: { name: string }) => {
+      if (!(await rename(id, name))) return false;
+      store.get(id)!.archivedAt = null;
+      return true;
+    },
+    insertCategory: async ({ name }: { name: string }) => {
+      if (taken(name)) return false;
+      const id = `new${++seq}`;
+      store.set(id, { id, name, archivedAt: null });
+      return true;
+    },
+  };
+}
+
+describe("saveCategories 이름 충돌", () => {
+  const c = (id: string, name: string, archivedAt: string | null = null): Category => ({ id, name, archivedAt });
+
+  it("쓰던 분류를 숨긴 분류 이름으로 바꾸면 아무것도 바꾸지 않고 안내한다", async () => {
+    const r = uniqueNameRepo([c("1", "인터벌"), c("2", "기타"), c("3", "오르막", "2026-01-01")]);
+    const before = r.state();
+    const result = await saveCategories(r, [{ id: "1", name: "오르막" }, { id: "2", name: "기타" }]);
+    expect(result.error).toContain("숨겨둔 분류");
+    expect(r.state()).toEqual(before);
+  });
+
+  it("이번에 숨기게 되는 분류의 이름으로 바꾸는 것도 막는다", async () => {
+    const r = uniqueNameRepo([c("1", "인터벌"), c("2", "기타")], { "2": 1 });
+    const before = r.state();
+    const result = await saveCategories(r, [{ id: "1", name: "기타" }]);
+    expect(result.error).toContain("기타");
+    expect(r.state()).toEqual(before);
+  });
+
+  it("지워지는(쓴 적 없는) 분류의 이름은 가져다 쓸 수 있다", async () => {
+    const r = uniqueNameRepo([c("1", "인터벌"), c("2", "기타")]);
+    expect(await saveCategories(r, [{ id: "1", name: "기타" }])).toEqual({});
+    expect(r.state()).toEqual(["1:기타"]);
+  });
+
+  it("지우고 같은 이름을 다시 넣으면 원래 분류를 이어 쓴다", async () => {
+    const r = uniqueNameRepo([c("1", "인터벌"), c("2", "기타")], { "2": 1 });
+    expect(await saveCategories(r, [{ id: "1", name: "인터벌" }, { name: "기타" }])).toEqual({});
+    expect(r.state()).toEqual(["1:인터벌", "2:기타"]);
+  });
+});
+
 describe("getSettings", () => {
   it("그룹별 회원 수와 분류별 훈련 수를 붙이고 숨긴 분류는 뺀다", async () => {
     const result = await getSettings({

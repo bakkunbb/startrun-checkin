@@ -25,9 +25,21 @@ function AddButton({ children, onClick }: { children: string; onClick: () => voi
 
 type GroupRow = { key: string; id?: string; name: string; min: string; sec: string; members: number };
 
+/** 저장해서 서버의 항목이 달라지면 화면의 줄도 새 값(id)으로 바꾼다. 안 그러면 다시 저장할 때 새 줄로 본다 */
+function useRows<T extends { id?: string }>(initial: T[]) {
+  const [rows, setRows] = useState(initial);
+  const ids = initial.map((r) => r.id).join();
+  const [seen, setSeen] = useState(ids);
+  if (ids !== seen) {
+    setSeen(ids);
+    setRows(initial);
+  }
+  return [rows, setRows] as const;
+}
+
 export function GroupsForm({ initial }: { initial: GroupRow[] }) {
   const [state, action] = useActionState<SettingsState, FormData>(saveGroups, {});
-  const [rows, setRows] = useState(initial);
+  const [rows, setRows] = useRows(initial);
   const [seq, setSeq] = useState(0);
   const set = (key: string, patch: Partial<GroupRow>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
   const removedMembers = initial.filter((g) => !rows.some((r) => r.key === g.key)).reduce((n, g) => n + g.members, 0);
@@ -68,7 +80,7 @@ type CategoryRow = { key: string; id?: string; name: string; used: number };
 
 export function CategoriesForm({ initial }: { initial: CategoryRow[] }) {
   const [state, action] = useActionState<SettingsState, FormData>(saveCategories, {});
-  const [rows, setRows] = useState(initial);
+  const [rows, setRows] = useRows(initial);
   const [seq, setSeq] = useState(0);
   const hiding = initial.filter((c) => c.used > 0 && !rows.some((r) => r.key === c.key)).map((c) => c.name);
 
