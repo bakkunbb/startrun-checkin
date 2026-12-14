@@ -93,11 +93,15 @@
 - 준회원 표의 "출석한 훈련만"은 정회원이었던 분기에 출석한 경우다. 준회원은 체크인할 수 없으니 새로 생기지 않는다. 그래서 "정회원이었던 분기의 기록만 보기"가 따로 규칙 없이 성립한다.
 - 정회원 여부는 `is_active_member()` 하나로 판단: 이번 분기(한국 시간 기준)에 승인된 회비가 있으면 정회원.
 
+- 소유자 권한으로 실행되는 뷰(`security_invoker = false`)는 RLS를 건너뛰므로 **반드시 읽기 전용**으로 둔다. 새 객체에는 `authenticated`에 모든 권한이 기본으로 붙으니 `revoke all` 후 `grant select` 한다.
+
 ## 마이그레이션 파일
 
 - `20261211100000_members_groups_dues.sql` — 분기 헬퍼, 그룹(기본 8개), 프로필, 회비
 - `20261211100100_training_sessions.sql` — 훈련 분류(기본 6개), 훈련, 출석·체크인, 추가 내용·그룹별 값, QR 토큰, 참석, `session_slots` 뷰
 - `20261211100200_activity_records.sql` — 기록, 스크린샷 파일, Storage 버킷과 정책
+- `20261211100300_groups_public_read.sql` — 로그인 전 그룹 기준 읽기
+- `20261214000000_session_slots_read_only.sql` — `session_slots` 쓰기 권한 회수
 
 ## 기존 데이터 처리 (결정: A)
 
