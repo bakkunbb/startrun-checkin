@@ -104,6 +104,8 @@
 - `20261214000000_session_slots_read_only.sql` — `session_slots` 쓰기 권한 회수
 - `20261214000100_lock_profile_role.sql` — 역할 잠금
 - `20261214000200_must_change_password.sql` — 임시 비밀번호 표시와 해제 트리거
+- `20261214000300_rsvp_people.sql` — 참석 명단용 이름·그룹 뷰
+- `20261214000400_profiles_private.sql` — 프로필 읽기를 본인·운영진으로 (**배포 직전 적용, 아직 미적용**)
 
 ## 기존 데이터 처리 (결정: A)
 

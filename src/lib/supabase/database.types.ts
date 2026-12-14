@@ -312,7 +312,13 @@ isOneToOne: false
                 }
           }
           Views: {
-            "session_slots": {
+            "rsvp_people": {
+                  Row: {
+                    "group_id": string | null,"member_id": string | null,"name": string | null,"session_id": string | null,"starts_at": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: []
+                },"session_slots": {
                   Row: {
                     "cancelled": boolean | null,"id": string,"location": string | null,"starts_at": string
                   }

@@ -30,20 +30,25 @@ const toSession = (s: SessionRow) => ({
 export function makeSessionRepository(db: SupabaseClient<Database>): SessionRepository {
   return {
     async loadMemberSchedule(sinceIso, viewerId) {
-      const { data } = await db
-        .from("training_sessions")
-        .select(
-          `${SESSION_COLUMNS}, session_details(details), session_group_values(group_id, value), rsvps(member_id, profiles(name, group_id)), attendances(member_id), activity_records(id, member_id)`,
-        )
-        .gte("starts_at", sinceIso)
-        .eq("attendances.member_id", viewerId)
-        .eq("activity_records.member_id", viewerId)
-        .order("starts_at");
+      // 남의 프로필은 읽을 수 없어서 참석자 이름은 뷰에서 따로(동시에) 가져온다
+      const [{ data }, { data: people }] = await Promise.all([
+        db
+          .from("training_sessions")
+          .select(
+            `${SESSION_COLUMNS}, session_details(details), session_group_values(group_id, value), attendances(member_id), activity_records(id, member_id)`,
+          )
+          .gte("starts_at", sinceIso)
+          .eq("attendances.member_id", viewerId)
+          .eq("activity_records.member_id", viewerId)
+          .order("starts_at"),
+        db.from("rsvp_people").select("session_id, member_id, name, group_id").gte("starts_at", sinceIso),
+      ]);
       const rows = data ?? [];
       return {
         sessions: rows.map(toSession),
-        rsvps: rows.flatMap((s) =>
-          s.rsvps.map((r) => ({ sessionId: s.id, memberId: r.member_id, name: r.profiles?.name ?? "", groupId: r.profiles?.group_id ?? null })),
+        // 뷰의 컬럼은 타입상 모두 null 가능
+        rsvps: (people ?? []).flatMap((r) =>
+          r.session_id && r.member_id ? [{ sessionId: r.session_id, memberId: r.member_id, name: r.name ?? "", groupId: r.group_id }] : [],
         ),
         attendances: rows.flatMap((s) => s.attendances.map((a) => ({ sessionId: s.id, memberId: a.member_id }))),
         details: rows.flatMap((s) => (s.session_details ? [{ sessionId: s.id, details: s.session_details.details }] : [])),
