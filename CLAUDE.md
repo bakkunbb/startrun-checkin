@@ -34,11 +34,11 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 - **DB**: 프로토타입 기준 스키마를 원격에 적용 완료(12/11, 마이그레이션 4개). 설계와 권한 표는 [docs/schema-plan.md](docs/schema-plan.md). `src/lib/supabase/database.types.ts`는 새 스키마로 재생성됨.
 - **회원 화면 디자인 정리 (12/12 적용·검수 완료)**: 토큰 정리, 상단 줄 삭제, 훈련 탭(다음 훈련 크게 + 한 줄 목록 + 참석 명단), 내 기록 탭(월별 출석·분류별 횟수·출석 목록), 내 정보·로그인·가입·체크인. 운영진 화면(`admin/*`)도 같은 토큰으로 정리함(12/12). 시안: [docs/mockups/refine-all.html](docs/mockups/refine-all.html)
 - GitHub private 저장소 `startrun-checkin`.
+- **속도 개선**: 12/14 리팩터링과 함께 배포하고 배포 환경에서 측정 완료(수치는 [docs/decisions.md](docs/decisions.md)).
 - **시연용 배포**: Vercel `bakkun` 팀의 `startrun-checkin` 프로젝트 → https://startrun-checkin.vercel.app (함수 리전은 DB와 같은 서울 `icn1`, `vercel.json`. 지금은 `vercel deploy --prod`로 수동 배포. GitHub 자동 배포는 Vercel GitHub 앱 권한 필요). 데모 계정은 `demo.staff|demo.active|demo.assoc@example.com`
 
 ## 다음 단계
 
-0. **속도 개선분 배포와 배포 환경 측정** (12/14 로컬 적용·측정 완료. 리팩터링이 끝났으니 이어서 진행. 이유는 [docs/decisions.md](docs/decisions.md))
 1. 실서비스 공개 준비: GitHub 자동 배포 연결, 데모 계정 정리, 환경 변수·도메인·가입 정책 점검
 2. (후순위) 기록 올리기 2단계: Suunto `.json` 파싱, Garmin 연동
 
