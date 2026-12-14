@@ -9,6 +9,8 @@ import { MonthPager } from "@/components/MonthPager";
 import { AttendanceSummary } from "@/components/AttendanceSummary";
 import { makeAttendanceRepository } from "@/features/attendance/data/supabaseAttendanceRepository";
 import { getMonthlyAttendance } from "@/features/attendance/domain/usecases/getMonthlyAttendance";
+import { makeMemberRepository } from "@/features/members/data/supabaseMemberRepository";
+import { getMemberDetail } from "@/features/members/domain/usecases/getMemberDetail";
 import { AdminHeader } from "../../AdminHeader";
 import { RecordPhotosLink } from "../../RecordPhotosLink";
 
@@ -22,22 +24,16 @@ export default async function MemberDetailPage({ params, searchParams }: { param
   const { month, prev, next } = pickMonth(m);
   const cur = currentQuarter();
 
-  const { data: profile } = await supabase.from("profiles").select("id, name, role, group_id, pb_10k_s").eq("id", id).maybeSingle();
-  if (!profile || profile.role !== "member") notFound();
-
-  const [{ data: group }, { data: dues }, { sessions, total, categoryCounts }] = await Promise.all([
-    profile.group_id ? supabase.from("groups").select("name").eq("id", profile.group_id).maybeSingle() : Promise.resolve({ data: null }),
-    supabase.from("dues_payments").select("quarter, status").eq("member_id", id).in("quarter", [cur, quarterOfMonth(month)]),
+  const [detail, { sessions, total, categoryCounts }] = await Promise.all([
+    getMemberDetail(makeMemberRepository(supabase), { id, quarter: cur, viewedQuarter: quarterOfMonth(month) }),
     getMonthlyAttendance(makeAttendanceRepository(supabase), { memberId: id, month }),
   ]);
-
-  const approved = (q: string) => dues?.some((d) => d.quarter === q && d.status === "approved") ?? false;
-  const activeNow = approved(cur);
-  const activeThen = approved(quarterOfMonth(month));
+  if (!detail) notFound();
+  const { member, activeNow, activeThen } = detail;
 
   return (
     <>
-      <AdminHeader title={profile.name} back="/admin/members" />
+      <AdminHeader title={member.name} back="/admin/members" />
       <main className="flex max-w-2xl flex-col gap-4 px-5 lg:px-10">
         <section className="flex flex-col gap-1 rounded-card border border-line bg-card p-4">
           <p className="flex flex-wrap items-center gap-x-2">
@@ -45,7 +41,7 @@ export default async function MemberDetailPage({ params, searchParams }: { param
             <span className="text-caption text-muted">{quarterLabel(cur)} 기준</span>
           </p>
           <p className="text-body">
-            그룹 {group?.name ?? "미정"} <span className="text-muted">·</span> 10km {profile.pb_10k_s ? formatDuration(profile.pb_10k_s) : "기록 없음"}
+            그룹 {member.groupName ?? "미정"} <span className="text-muted">·</span> 10km {member.pb10kS ? formatDuration(member.pb10kS) : "기록 없음"}
           </p>
         </section>
 

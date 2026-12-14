@@ -2,11 +2,12 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/member";
 import { currentQuarter, nextQuarter, quarterLabel } from "@/lib/quarter";
 import { formatDuration } from "@/lib/time";
+import { makeMemberRepository } from "@/features/members/data/supabaseMemberRepository";
+import { getMemberList, type MemberFilter } from "@/features/members/domain/usecases/getMemberList";
 import { AdminHeader } from "../AdminHeader";
 import { GroupPicker } from "./GroupPicker";
 
-type Filter = "all" | "active" | "associate";
-const FILTERS: { key: Filter; label: string }[] = [
+const FILTERS: { key: MemberFilter; label: string }[] = [
   { key: "all", label: "전체" },
   { key: "active", label: "정회원" },
   { key: "associate", label: "준회원" },
@@ -14,27 +15,21 @@ const FILTERS: { key: Filter; label: string }[] = [
 
 export default async function MembersPage({ searchParams }: PageProps<"/admin/members">) {
   const sp = await searchParams;
-  const filter: Filter = sp.f === "active" || sp.f === "associate" ? sp.f : "all";
+  const filter: MemberFilter = sp.f === "active" || sp.f === "associate" ? sp.f : "all";
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
 
   const { supabase } = await requireStaff();
   const cur = currentQuarter();
   const next = nextQuarter(cur);
 
-  const [{ data: profiles }, { data: groups }, { data: dues }] = await Promise.all([
-    supabase.from("profiles").select("id, name, group_id, pb_10k_s, created_at").eq("role", "member").order("name"),
-    supabase.from("groups").select("id, name").order("sort_order"),
-    supabase.from("dues_payments").select("member_id, quarter, status").in("quarter", [cur, next]),
-  ]);
-  const statusOf = (id: string, quarter: string) => dues?.find((d) => d.member_id === id && d.quarter === quarter)?.status;
+  const { members, counts, groups } = await getMemberList(makeMemberRepository(supabase), {
+    quarter: cur,
+    nextQuarter: next,
+    filter,
+    query: q,
+  });
 
-  const all = (profiles ?? []).map((p) => ({ ...p, active: statusOf(p.id, cur) === "approved", nextStatus: statusOf(p.id, next) }));
-  const counts = { all: all.length, active: all.filter((m) => m.active).length, associate: all.filter((m) => !m.active).length };
-  const shown = all
-    .filter((m) => (filter === "active" ? m.active : filter === "associate" ? !m.active : true))
-    .filter((m) => !q || m.name.includes(q));
-
-  const href = (f: Filter) => `/admin/members?${new URLSearchParams({ ...(f !== "all" && { f }), ...(q && { q }) })}`;
+  const href = (f: MemberFilter) => `/admin/members?${new URLSearchParams({ ...(f !== "all" && { f }), ...(q && { q }) })}`;
 
   return (
     <>
@@ -72,14 +67,14 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
           정회원 = {quarterLabel(cur)} 회비 승인. 그룹 배지를 누르면 그룹을 바꿀 수 있어요.
         </p>
 
-        {shown.length === 0 && (
+        {members.length === 0 && (
           <p className="rounded-card border border-dashed border-line p-6 text-center text-body text-muted">
             {q ? `"${q}"에 맞는 멤버가 없어요.` : "멤버가 없어요."}
           </p>
         )}
 
         <ul className="flex flex-col overflow-hidden rounded-card border border-line bg-card">
-          {shown.map((m) => (
+          {members.map((m) => (
             <li key={m.id} className="flex items-center gap-3 border-b border-line-soft px-4 py-3 last:border-0 lg:px-5">
               <Link href={`/admin/members/${m.id}`} className="min-w-0 flex-1" aria-label={`${m.name} 기록 보기`}>
                 <p className="flex flex-wrap items-center gap-x-2 text-body font-strong">
@@ -89,7 +84,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
                   </span>
                 </p>
                 <p className="mt-0.5 text-caption text-muted">
-                  10km {m.pb_10k_s ? formatDuration(m.pb_10k_s) : "기록 없음"}
+                  10km {m.pb10kS ? formatDuration(m.pb10kS) : "기록 없음"}
                   {m.nextStatus === "approved" && " · 다음 분기 승인됨"}
                   {m.nextStatus === "pending" && " · 다음 분기 승인 대기"}
                 </p>
@@ -98,7 +93,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/admin/me
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
               </Link>
               <div className="flex shrink-0 flex-col items-end gap-1">
-                <GroupPicker memberId={m.id} memberName={m.name} groupId={m.group_id} groups={groups ?? []} />
+                <GroupPicker memberId={m.id} memberName={m.name} groupId={m.groupId} groups={groups} />
               </div>
             </li>
           ))}

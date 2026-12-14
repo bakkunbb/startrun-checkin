@@ -2,6 +2,7 @@ import { requireMember } from "@/lib/member";
 import { logout } from "@/app/login/actions";
 import { canRequestQuarter, currentQuarter, nextQuarter, quarterLabel, requestOpensLabel } from "@/lib/quarter";
 import { secondsToParts } from "@/lib/time";
+import { makeMemberRepository } from "@/features/members/data/supabaseMemberRepository";
 import { PageTitle } from "../PageTitle";
 import { DuesRow, RecordsForm } from "./MeForms";
 
@@ -11,8 +12,8 @@ export default async function MePage() {
 
   const cur = currentQuarter();
   const next = nextQuarter(cur);
-  const [{ data: profile }, { data: dues }] = await Promise.all([
-    supabase.from("profiles").select("pb_10k_s, pb_half_s, pb_full_s").eq("id", userId).single(),
+  const [bests, { data: dues }] = await Promise.all([
+    makeMemberRepository(supabase).findPersonalBests(userId),
     supabase.from("dues_payments").select("quarter, status, note").eq("member_id", userId).in("quarter", [cur, next]),
   ]);
   const duesOf = (q: string) => dues?.find((d) => d.quarter === q);
@@ -60,9 +61,9 @@ export default async function MePage() {
         <Card title="최고 기록">
           <RecordsForm
             initial={{
-              k10: secondsToParts(profile?.pb_10k_s),
-              half: secondsToParts(profile?.pb_half_s),
-              full: secondsToParts(profile?.pb_full_s),
+              k10: secondsToParts(bests?.k10),
+              half: secondsToParts(bests?.half),
+              full: secondsToParts(bests?.full),
             }}
           />
         </Card>

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { makeMemberRepository } from "@/features/members/data/supabaseMemberRepository";
 import { getMember } from "@/lib/member";
 import { canRequestQuarter } from "@/lib/quarter";
 import { readRecords } from "@/lib/time";
@@ -60,13 +61,9 @@ export async function saveRecords(_prev: RecordsState, formData: FormData): Prom
   const fields = Object.fromEntries(["k10", "half", "full"].flatMap((p) => ["h", "m", "s"].map((u) => [`${p}_${u}`, get(`${p}_${u}`)])));
   const parsed = readRecords(get);
   if (!parsed.records) return { error: parsed.error, fields };
-  const { k10, half, full } = parsed.records;
 
-  const { error } = await member.supabase
-    .from("profiles")
-    .update({ pb_10k_s: k10, pb_half_s: half, pb_full_s: full })
-    .eq("id", member.userId);
-  if (error) return { error: "저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요.", fields };
+  const saved = await makeMemberRepository(member.supabase).updatePersonalBests(member.userId, parsed.records);
+  if (!saved) return { error: "저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요.", fields };
 
   revalidatePath("/me");
   return { saved: true };
