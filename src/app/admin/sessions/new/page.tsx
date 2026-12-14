@@ -2,11 +2,14 @@ import { requireStaff } from "@/lib/member";
 import { isoToKstInputs } from "@/lib/format";
 import { AdminHeader } from "../../AdminHeader";
 import { SessionForm } from "../SessionForm";
-import { loadFormOptions } from "../data";
+import { makeSessionRepository } from "@/features/sessions/data/supabaseSessionRepository";
+import { selectableCategories } from "@/features/sessions/domain/sessionInput";
 
 export default async function NewSessionPage() {
   const { supabase } = await requireStaff();
-  const { categories, groups } = await loadFormOptions(supabase);
+  const repo = makeSessionRepository(supabase);
+  const [allCategories, groups] = await Promise.all([repo.listCategories(), repo.listGroups()]);
+  const categories = selectableCategories(allCategories);
   const today = isoToKstInputs(new Date().toISOString()).date;
 
   return (

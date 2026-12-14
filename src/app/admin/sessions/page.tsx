@@ -3,113 +3,21 @@ import Link from "next/link";
 import { requireStaff } from "@/lib/member";
 import { kstParts } from "@/lib/format";
 import { DayTile, MonthHeader } from "@/components/DayTile";
+import { makeSessionRepository } from "@/features/sessions/data/supabaseSessionRepository";
+import { ADMIN_PAST_DAYS, getAdminSchedule, type AdminSessionItem } from "@/features/sessions/domain/usecases/getAdminSchedule";
 import { AdminHeader } from "../AdminHeader";
-import { AdminRoster, type AdminRosterGroup } from "./AdminRoster";
+import { AdminRoster } from "./AdminRoster";
 
-const HOUR = 3600 * 1000;
 // 요청 시점의 시각 (렌더 함수 밖에서 읽는다)
 const currentTime = () => Date.now();
 
 export default async function AdminSessionsPage() {
   const { supabase } = await requireStaff();
-  const now = currentTime();
-  const since = new Date(now - 30 * 24 * HOUR).toISOString();
+  const { upcoming, past } = await getAdminSchedule(makeSessionRepository(supabase), currentTime());
 
-  const { data } = await supabase
-    .from("training_sessions")
-    .select(
-      "id, starts_at, location, title, cancelled_at, training_categories(name)",
-    )
-    .gte("starts_at", since)
-    .order("starts_at");
-  const sessions = data ?? [];
-  const ids = sessions.map((s) => s.id);
-
-  const [
-    { data: rsvps },
-    { data: atts },
-    { data: details },
-    { data: values },
-    { data: groups },
-    { data: profiles },
-    { data: records },
-  ] = await Promise.all([
-    supabase
-      .from("rsvps")
-      .select("session_id, member_id")
-      .in("session_id", ids),
-    supabase
-      .from("attendances")
-      .select("session_id, member_id")
-      .in("session_id", ids),
-    supabase
-      .from("session_details")
-      .select("session_id, details")
-      .in("session_id", ids),
-    supabase
-      .from("session_group_values")
-      .select("session_id, group_id, value")
-      .in("session_id", ids),
-    supabase.from("groups").select("id, name").order("sort_order"),
-    supabase.from("profiles").select("id, name, group_id"),
-    supabase
-      .from("activity_records")
-      .select("id, session_id, member_id")
-      .in("session_id", ids),
-  ]);
-  const profileOf = new Map((profiles ?? []).map((p) => [p.id, p]));
-  const detailOf = new Map(
-    (details ?? []).map((d) => [d.session_id, d.details]),
-  );
-
-  function rosterOf(sessionId: string) {
-    const goingIds = new Set(
-      (rsvps ?? [])
-        .filter((r) => r.session_id === sessionId)
-        .map((r) => r.member_id),
-    );
-    const inIds = new Set(
-      (atts ?? [])
-        .filter((a) => a.session_id === sessionId)
-        .map((a) => a.member_id),
-    );
-    const people = [...new Set([...goingIds, ...inIds])].map((id) => ({
-      memberId: id,
-      recordId: (records ?? []).find(
-        (x) => x.session_id === sessionId && x.member_id === id,
-      )?.id,
-      name: profileOf.get(id)?.name ?? "(알 수 없음)",
-      groupId: profileOf.get(id)?.group_id ?? null,
-      going: goingIds.has(id),
-      checkedIn: inIds.has(id),
-    }));
-    const valueOf = new Map(
-      (values ?? [])
-        .filter((v) => v.session_id === sessionId)
-        .map((v) => [v.group_id, v.value]),
-    );
-    const byGroup: AdminRosterGroup[] = (groups ?? []).map((g) => ({
-      name: g.name,
-      value: valueOf.get(g.id),
-      people: people.filter((p) => p.groupId === g.id),
-    }));
-    const noGroup = people.filter((p) => !p.groupId);
-    if (noGroup.length) byGroup.push({ name: "미정", people: noGroup });
-    return { going: goingIds.size, checkedIn: inIds.size, groups: byGroup };
-  }
-
-  const upcoming = sessions.filter(
-    (s) => new Date(s.starts_at).getTime() > now - HOUR,
-  );
-  const past = sessions
-    .filter((s) => new Date(s.starts_at).getTime() <= now - HOUR)
-    .reverse();
-
-  const row = (s: (typeof sessions)[number], isPast: boolean) => {
-    const cancelled = !!s.cancelled_at;
-    const r = rosterOf(s.id);
-    const detail = detailOf.get(s.id);
-    const p = kstParts(s.starts_at);
+  const row = (s: AdminSessionItem, isPast: boolean) => {
+    const { cancelled, roster: r, details: detail } = s;
+    const p = kstParts(s.startsAt);
     const dim = cancelled || isPast;
     const small =
       "flex h-11 items-center justify-center rounded-card border px-4 text-caption font-strong";
@@ -140,7 +48,7 @@ export default async function AdminSessionsPage() {
             </Link>
           </div>
           <p className="text-caption text-muted">
-            {s.training_categories?.name && `${s.training_categories.name} · `}
+            {s.categoryName && `${s.categoryName} · `}
             {p.time} · {s.location}
           </p>
           {!cancelled && detail && (
@@ -168,11 +76,11 @@ export default async function AdminSessionsPage() {
     );
   };
 
-  const list = (items: typeof sessions, isPast: boolean) => (
+  const list = (items: AdminSessionItem[], isPast: boolean) => (
     <ul className="rounded-card border border-line bg-card px-4">
       {items.map((s, i) => {
-        const month = kstParts(s.starts_at).m;
-        const showMonth = i === 0 || month !== kstParts(items[i - 1].starts_at).m;
+        const month = kstParts(s.startsAt).m;
+        const showMonth = i === 0 || month !== kstParts(items[i - 1].startsAt).m;
         return (
           <Fragment key={s.id}>
             {showMonth && <MonthHeader month={month} first={i === 0} />}
@@ -210,7 +118,7 @@ export default async function AdminSessionsPage() {
         {past.length > 0 && (
           <>
             <h2 className="mt-3 text-caption text-muted">
-              지난 훈련 (최근 30일)
+              지난 훈련 (최근 {ADMIN_PAST_DAYS}일)
             </h2>
             {list(past, true)}
           </>

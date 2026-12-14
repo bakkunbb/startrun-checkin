@@ -2,13 +2,8 @@
 
 import { useState } from "react";
 import { Sheet } from "@/components/Sheet";
+import type { AdminRosterGroup } from "@/features/sessions/domain/roster";
 import { RecordPhotosLink } from "../RecordPhotosLink";
-
-export type AdminRosterGroup = {
-  name: string;
-  value?: string;
-  people: { memberId: string; recordId?: string; name: string; checkedIn: boolean; going: boolean }[];
-};
 
 /** 운영진 참석 명단: 그룹별 값 + 이름, 체크인한 사람은 ✓, 기록을 올린 사람은 `기록 있음 ›` */
 export function AdminRoster({ going, checkedIn, groups }: { going: number; checkedIn: number; groups: AdminRosterGroup[] }) {

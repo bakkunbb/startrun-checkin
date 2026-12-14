@@ -3,18 +3,14 @@ import { DayTile, MonthHeader } from "@/components/DayTile";
 import Link from "next/link";
 import { requireMember, type MemberContext } from "@/lib/member";
 import { daysUntil, kstParts } from "@/lib/format";
+import { makeSessionRepository } from "@/features/sessions/data/supabaseSessionRepository";
+import { getAssociateSchedule } from "@/features/sessions/domain/usecases/getAssociateSchedule";
+import { getMemberSchedule, type MemberSessionItem } from "@/features/sessions/domain/usecases/getMemberSchedule";
 import { PageTitle } from "../PageTitle";
-import { CheckinGuide, GoingToggle, RosterButton, type RosterGroup } from "./SessionActions";
+import { CheckinGuide, GoingToggle, RosterButton } from "./SessionActions";
 
-const HOUR = 3600 * 1000;
-// 체크인이 끝나는 시점(시작 1시간 후)까지는 "예정"에 둔다
-const isUpcoming = (startsAt: string) => new Date(startsAt).getTime() > Date.now() - HOUR;
-// 참석(RSVP)은 시작 전까지만
-const hasNotStarted = (startsAt: string) => new Date(startsAt).getTime() > Date.now();
-// 체크인은 시작 1시간 전부터 (끝은 isUpcoming이 같이 처리)
-const inCheckinWindow = (startsAt: string) => new Date(startsAt).getTime() - HOUR <= Date.now();
-// 지난 훈련은 최근 45일만
-const sinceIso = () => new Date(Date.now() - 45 * 24 * HOUR).toISOString();
+// 요청 시점의 시각 (렌더 함수 밖에서 읽는다)
+const currentTime = () => Date.now();
 
 export default async function SessionsPage() {
   const member = await requireMember();
@@ -31,94 +27,32 @@ export default async function SessionsPage() {
 // ───────── 정회원·운영진 ─────────
 
 async function FullSessions({ member }: { member: NonNullable<MemberContext> }) {
-  const { supabase, userId } = member;
-
-  const { data: sessions = [] } = await supabase
-    .from("training_sessions")
-    .select("id, starts_at, location, title, cancelled_at, training_categories(name)")
-    .gte("starts_at", sinceIso())
-    .order("starts_at");
-  const all = sessions ?? [];
-  const ids = all.map((s) => s.id);
-  const upcoming = all.filter((s) => isUpcoming(s.starts_at));
-  const pastAll = all.filter((s) => !isUpcoming(s.starts_at)).reverse();
-
-  const [{ data: rsvps }, { data: groups }, { data: attended }, { data: details }, { data: values }, { data: records }] = await Promise.all([
-    supabase.from("rsvps").select("session_id, member_id, profiles(name, group_id)").in("session_id", upcoming.map((s) => s.id)),
-    supabase.from("groups").select("id, name").order("sort_order"),
-    supabase.from("attendances").select("session_id").eq("member_id", userId).in("session_id", ids),
-    supabase.from("session_details").select("session_id, details").in("session_id", ids),
-    supabase.from("session_group_values").select("session_id, group_id, value").in("session_id", ids),
-    supabase.from("activity_records").select("session_id").eq("member_id", userId).in("session_id", ids),
-  ]);
-  const recordedSet = new Set((records ?? []).map((r) => r.session_id));
-
-  const attendedSet = new Set((attended ?? []).map((a) => a.session_id));
-  const detailOf = new Map((details ?? []).map((d) => [d.session_id, d.details]));
-  const myValueOf = new Map(
-    (values ?? []).filter((v) => v.group_id === member.groupId).map((v) => [v.session_id, v.value])
-  );
-
-  function rosterOf(sessionId: string): { count: number; going: boolean; groups: RosterGroup[] } {
-    const rows = (rsvps ?? []).filter((r) => r.session_id === sessionId);
-    const byGroup: RosterGroup[] = (groups ?? []).map((g) => ({
-      name: g.name,
-      members: rows.filter((r) => r.profiles?.group_id === g.id).map((r) => r.profiles?.name ?? ""),
-    }));
-    const noGroup = rows.filter((r) => !r.profiles?.group_id).map((r) => r.profiles?.name ?? "");
-    if (noGroup.length) byGroup.push({ name: "미정", members: noGroup });
-    return { count: rows.length, going: rows.some((r) => r.member_id === userId), groups: byGroup };
-  }
-
-  // 오늘 출석한 훈련은 자정까지 맨 위에 두어 바로 기록을 올릴 수 있게 한다
-  const todayKey = (iso: string) => {
-    const k = kstParts(iso);
-    return `${k.y}-${k.m}-${k.d}`;
-  };
-  const todayStr = todayKey(new Date().toISOString());
-  const todayDone = member.isActive
-    ? pastAll.filter((s) => !s.cancelled_at && attendedSet.has(s.id) && todayKey(s.starts_at) === todayStr).reverse()
-    : [];
-  const past = pastAll.filter((s) => !todayDone.includes(s));
-
-  // 가장 가까운 취소되지 않은 훈련은 크게, 나머지는 한 줄 목록
-  const next = upcoming.find((s) => !s.cancelled_at);
-  const others = upcoming.filter((s) => s !== next);
+  const { todayDone, next, others, past } = await getMemberSchedule(makeSessionRepository(member.supabase), member, currentTime());
 
   return (
     <>
-      {upcoming.length === 0 && todayDone.length === 0 && <EmptyCard>예정된 훈련이 없어요.</EmptyCard>}
+      {!next && others.length === 0 && todayDone.length === 0 && <EmptyCard>예정된 훈련이 없어요.</EmptyCard>}
 
       {todayDone.map((s) => (
-        <TodayDone key={s.id} session={s} recorded={recordedSet.has(s.id)} />
+        <TodayDone key={s.id} session={s} />
       ))}
 
       {next && todayDone.length > 0 && <SectionLabel>다음 훈련</SectionLabel>}
-      {next && (
-        <NextSession
-          session={next}
-          roster={rosterOf(next.id)}
-          checkedIn={attendedSet.has(next.id)}
-          details={detailOf.get(next.id)}
-          groupName={member.groupName}
-          myValue={myValueOf.get(next.id)}
-        />
-      )}
+      {next && <NextSession session={next} groupName={member.groupName} />}
 
       {others.length > 0 && <SectionLabel>{next ? "그다음 훈련" : "예정"}</SectionLabel>}
       {others.length > 0 && (
-        <MonthList items={others} startsAt={(s) => s.starts_at}>
+        <MonthList items={others} startsAt={(s) => s.startsAt}>
           {(s) => {
-            const cancelled = !!s.cancelled_at;
-            const roster = rosterOf(s.id);
-            const p = kstParts(s.starts_at);
+            const { cancelled, roster } = s;
+            const p = kstParts(s.startsAt);
             return (
               <li key={s.id} className={ROW}>
                 <DayTile month={p.m} day={p.d} weekday={p.weekday} dim={cancelled} />
                 <div className="min-w-0 flex-1">
                   <p className={`font-strong ${cancelled ? "text-muted line-through" : ""}`}>{s.title}</p>
                   <p className="text-caption text-muted">
-                    {s.training_categories?.name && `${s.training_categories.name} · `}
+                    {s.categoryName && `${s.categoryName} · `}
                     {p.time} · {s.location}
                   </p>
                   {!cancelled && (
@@ -128,7 +62,7 @@ async function FullSessions({ member }: { member: NonNullable<MemberContext> }) 
                 {cancelled ? (
                   <Tag tone="warn">취소됨</Tag>
                 ) : (
-                  hasNotStarted(s.starts_at) && <GoingToggle variant="mini" sessionId={s.id} going={roster.going} />
+                  s.notStarted && <GoingToggle variant="mini" sessionId={s.id} going={roster.going} />
                 )}
               </li>
             );
@@ -138,34 +72,34 @@ async function FullSessions({ member }: { member: NonNullable<MemberContext> }) 
 
       {past.length > 0 && <SectionLabel>지난 훈련</SectionLabel>}
       {past.length > 0 && (
-        <MonthList items={past} startsAt={(s) => s.starts_at}>
+        <MonthList items={past} startsAt={(s) => s.startsAt}>
           {(s) => {
-            const wasThere = attendedSet.has(s.id);
-            const p = kstParts(s.starts_at);
+            const wasThere = s.attended;
+            const p = kstParts(s.startsAt);
             return (
               <li key={s.id} className={ROW}>
                 <DayTile month={p.m} day={p.d} weekday={p.weekday} dim />
                 <div className="min-w-0 flex-1">
-                  <p className={`font-strong ${s.cancelled_at ? "text-muted line-through" : "text-sub"}`}>{s.title}</p>
+                  <p className={`font-strong ${s.cancelled ? "text-muted line-through" : "text-sub"}`}>{s.title}</p>
                   <p className="text-caption text-muted">
-                    {s.training_categories?.name && `${s.training_categories.name} · `}
+                    {s.categoryName && `${s.categoryName} · `}
                     {s.location}
                   </p>
-                  {wasThere && (detailOf.get(s.id) || myValueOf.get(s.id)) && (
+                  {wasThere && (s.details || s.myValue) && (
                     <div className="mt-1.5 text-caption text-sub">
-                      {detailOf.get(s.id) && <p>{detailOf.get(s.id)}</p>}
-                      {myValueOf.get(s.id) && (
+                      {s.details && <p>{s.details}</p>}
+                      {s.myValue && (
                         <p className="font-strong">
-                          내 그룹({member.groupName}) · {myValueOf.get(s.id)}
+                          내 그룹({member.groupName}) · {s.myValue}
                         </p>
                       )}
                     </div>
                   )}
                 </div>
-                {s.cancelled_at ? (
+                {s.cancelled ? (
                   <Tag tone="neutral">취소됨</Tag>
                 ) : wasThere && member.isActive ? (
-                  <RecordLink sessionId={s.id} recorded={recordedSet.has(s.id)} />
+                  <RecordLink sessionId={s.id} recorded={s.recorded} />
                 ) : (
                   <Tag tone={wasThere ? "brand" : "neutral"}>{wasThere ? "출석" : "미출석"}</Tag>
                 )}
@@ -178,16 +112,9 @@ async function FullSessions({ member }: { member: NonNullable<MemberContext> }) 
   );
 }
 
-type NextSessionData = {
-  id: string;
-  starts_at: string;
-  location: string;
-  title: string;
-  training_categories: { name: string } | null;
-};
-
-function TodayDone({ session: s, recorded }: { session: NextSessionData; recorded: boolean }) {
-  const p = kstParts(s.starts_at);
+function TodayDone({ session: s }: { session: MemberSessionItem }) {
+  const { recorded } = s;
+  const p = kstParts(s.startsAt);
   return (
     <article className="rounded-card border border-brand bg-brand-soft p-4">
       <p className="text-caption text-brand">오늘 훈련 · 출석 ✓</p>
@@ -216,25 +143,11 @@ function RecordLink({ sessionId, recorded }: { sessionId: string; recorded: bool
   );
 }
 
-function NextSession({
-  session: s,
-  roster,
-  checkedIn,
-  details,
-  groupName,
-  myValue,
-}: {
-  session: NextSessionData;
-  roster: { count: number; going: boolean; groups: RosterGroup[] };
-  checkedIn: boolean;
-  details?: string;
-  groupName: string | null;
-  myValue?: string;
-}) {
-  const p = kstParts(s.starts_at);
-  const canCheckin = inCheckinWindow(s.starts_at);
-  const days = daysUntil(s.starts_at);
-  const opens = kstParts(new Date(new Date(s.starts_at).getTime() - HOUR).toISOString());
+function NextSession({ session: s, groupName }: { session: MemberSessionItem; groupName: string | null }) {
+  const { roster, attended: checkedIn, details, myValue, checkinOpened: canCheckin } = s;
+  const p = kstParts(s.startsAt);
+  const days = daysUntil(s.startsAt);
+  const opens = kstParts(s.checkinOpensAt);
 
   const label = checkedIn
     ? "체크인 완료 ✓"
@@ -256,8 +169,8 @@ function NextSession({
         {p.time} · {s.location}
       </p>
       <p className="mt-1.5">
-        {s.training_categories?.name && (
-          <span className="mr-2 rounded-full bg-card px-2.5 py-0.5 text-caption text-brand">{s.training_categories.name}</span>
+        {s.categoryName && (
+          <span className="mr-2 rounded-full bg-card px-2.5 py-0.5 text-caption text-brand">{s.categoryName}</span>
         )}
         {s.title}
       </p>
@@ -293,14 +206,7 @@ function NextSession({
 // ───────── 준회원: 예정은 날짜·시간만, 지난 훈련은 장소까지 ─────────
 
 async function AssociateSessions({ member }: { member: NonNullable<MemberContext> }) {
-  const { data: slots } = await member.supabase
-    .from("session_slots")
-    .select("id, starts_at, cancelled, location")
-    .gte("starts_at", sinceIso())
-    .order("starts_at");
-  const all = (slots ?? []).filter((s) => s.id && s.starts_at);
-  const upcoming = all.filter((s) => isUpcoming(s.starts_at!));
-  const past = all.filter((s) => !isUpcoming(s.starts_at!)).reverse();
+  const { upcoming, past } = await getAssociateSchedule(makeSessionRepository(member.supabase), currentTime());
 
   return (
     <>
@@ -314,12 +220,12 @@ async function AssociateSessions({ member }: { member: NonNullable<MemberContext
       {upcoming.length === 0 && <EmptyCard>예정된 훈련이 없어요.</EmptyCard>}
       {upcoming.length > 0 && <SectionLabel>예정</SectionLabel>}
       {upcoming.length > 0 && (
-        <MonthList items={upcoming} startsAt={(s) => s.starts_at}>
+        <MonthList items={upcoming} startsAt={(s) => s.startsAt}>
           {(s) => {
-            const p = kstParts(s.starts_at!);
+            const p = kstParts(s.startsAt);
             return (
               <li key={s.id} className={ROW}>
-                <DayTile month={p.m} day={p.d} weekday={p.weekday} dim={!!s.cancelled} />
+                <DayTile month={p.m} day={p.d} weekday={p.weekday} dim={s.cancelled} />
                 <p className={`flex-1 font-strong ${s.cancelled ? "text-muted line-through" : ""}`}>{p.time}</p>
                 {s.cancelled && <Tag tone="warn">취소됨</Tag>}
               </li>
@@ -330,9 +236,9 @@ async function AssociateSessions({ member }: { member: NonNullable<MemberContext
 
       {past.length > 0 && <SectionLabel>지난 훈련</SectionLabel>}
       {past.length > 0 && (
-        <MonthList items={past} startsAt={(s) => s.starts_at}>
+        <MonthList items={past} startsAt={(s) => s.startsAt}>
           {(s) => {
-            const p = kstParts(s.starts_at!);
+            const p = kstParts(s.startsAt);
             return (
               <li key={s.id} className={ROW}>
                 <DayTile month={p.m} day={p.d} weekday={p.weekday} dim />

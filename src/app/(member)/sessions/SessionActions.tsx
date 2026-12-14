@@ -2,9 +2,8 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { Sheet } from "@/components/Sheet";
+import type { RosterGroup } from "@/features/sessions/domain/roster";
 import { setGoing } from "./actions";
-
-export type RosterGroup = { name: string; members: string[] };
 
 const Chevron = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

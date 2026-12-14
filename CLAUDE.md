@@ -11,6 +11,14 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 - 결정이 생기면 [docs/decisions.md](docs/decisions.md)에 이유와 함께 한 줄 추가한다.
 - advisor 도구가 켜져 있으면(`/advisor`) 방향을 정하기 전, 같은 에러가 두 번 이상 날 때, 작업 완료를 보고하기 전에 호출한다.
 
+## 코드 구조 (clean architecture)
+
+- `src/app/`: 화면·라우팅·서버 액션. 액션은 로그인 확인 → 입력 읽기 → 유스케이스 호출 → `revalidatePath`/`redirect`만 한다.
+- `src/features/<기능>/domain/`: 타입, 규칙, 저장소 인터페이스(`repository.ts`), `usecases/`. Supabase·Next·React·`data`를 가져오지 않는다(lint로 막음). 테스트는 `npm test`.
+- `src/features/<기능>/data/`: Supabase 구현. DB 행 모양은 여기서 domain 타입으로 바꾼다. `make…Repository(supabase)`로 요청마다 만든다.
+- 유스케이스는 규칙이 있거나 화면용으로 조합할 때만. 단순 조회는 저장소를 바로 부른다.
+- **진행 상황**: `sessions` 완료(본보기, 로그인 화면 동작 확인함). 남은 것: `attendance`(체크인·월별 출석), `records`(스크린샷), `members`(가입·내 정보 포함), `dues`, `settings` — 이 폴더들로 옮기기 전까지는 `app/`에서 Supabase를 직접 부르는 코드가 남아 있다.
+
 ## 화면 작업 순서
 
 1. 새 화면이나 큰 UI 변경은 `frontend-design`으로 작성한다.
