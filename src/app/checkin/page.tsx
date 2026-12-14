@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { getMember } from "@/lib/member";
 import { formatSessionTime } from "@/lib/format";
 import { Logo } from "@/components/ui";
+import { makeAttendanceRepository } from "@/features/attendance/data/supabaseAttendanceRepository";
+import { checkIn } from "@/features/attendance/domain/usecases/checkIn";
 
 export default async function CheckinPage({ searchParams }: PageProps<"/checkin">) {
   const params = await searchParams;
@@ -25,46 +27,29 @@ export default async function CheckinPage({ searchParams }: PageProps<"/checkin"
     return <Result ok={false} title="QR 코드를 다시 확인해 주세요" message="체크인 주소가 올바르지 않아요." />;
   }
 
-  const { supabase } = member;
-  const { error } = await supabase.rpc("check_in", { p_session_id: sessionId, p_token: token });
-  if (error) {
-    // DB 함수가 보내는 한국어 사유(정회원만 / 시간이 아님 / 취소됨 / 코드 틀림)를 그대로 보여준다
-    const known = /[가-힣]/.test(error.message);
-    return (
-      <Result
-        ok={false}
-        title="체크인하지 못했어요"
-        message={known ? error.message : "잠시 뒤에 다시 시도해 주세요."}
-      />
-    );
-  }
-
-  const [{ data: session }, { data: detail }, { data: values }] = await Promise.all([
-    supabase.from("training_sessions").select("starts_at, location, title, training_categories(name)").eq("id", sessionId).single(),
-    supabase.from("session_details").select("details").eq("session_id", sessionId).maybeSingle(),
-    supabase.from("session_group_values").select("group_id, value").eq("session_id", sessionId),
-  ]);
-  const myValue = values?.find((v) => v.group_id === member.groupId)?.value;
+  const result = await checkIn(makeAttendanceRepository(member.supabase), { sessionId, token, groupId: member.groupId });
+  if (!result.ok) return <Result ok={false} title="체크인하지 못했어요" message={result.message} />;
+  const { session } = result;
 
   return (
     <Result ok title="체크인 완료!" message="출석으로 기록됐어요.">
       {session && (
         <div className="mt-6 w-full rounded-card border border-line bg-card p-4 text-left">
           <p className="text-caption text-muted">
-            {formatSessionTime(session.starts_at)} · {session.location}
+            {formatSessionTime(session.startsAt)} · {session.location}
           </p>
           <p className="mt-1 text-title font-strong">
-            {session.training_categories?.name && (
+            {session.categoryName && (
               <span className="mr-2 rounded-full bg-brand-soft px-2.5 py-0.5 align-middle text-caption text-brand">
-                {session.training_categories.name}
+                {session.categoryName}
               </span>
             )}
             {session.title}
           </p>
-          {detail?.details && <p className="mt-3">{detail.details}</p>}
-          {myValue && (
+          {session.details && <p className="mt-3">{session.details}</p>}
+          {session.myValue && (
             <p className="mt-2 font-strong text-brand">
-              내 그룹({member.groupName}) · {myValue}
+              내 그룹({member.groupName}) · {session.myValue}
             </p>
           )}
         </div>

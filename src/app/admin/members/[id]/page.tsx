@@ -3,10 +3,12 @@ import { requireStaff } from "@/lib/member";
 import { kstParts } from "@/lib/format";
 import { formatDuration } from "@/lib/time";
 import { currentQuarter, quarterLabel } from "@/lib/quarter";
-import { monthRange, pickMonth, quarterOfMonth } from "@/lib/month";
+import { pickMonth, quarterOfMonth } from "@/lib/month";
 import { DayTile } from "@/components/DayTile";
 import { MonthPager } from "@/components/MonthPager";
 import { AttendanceSummary } from "@/components/AttendanceSummary";
+import { makeAttendanceRepository } from "@/features/attendance/data/supabaseAttendanceRepository";
+import { getMonthlyAttendance } from "@/features/attendance/domain/usecases/getMonthlyAttendance";
 import { AdminHeader } from "../../AdminHeader";
 import { RecordPhotosLink } from "../../RecordPhotosLink";
 
@@ -18,31 +20,16 @@ export default async function MemberDetailPage({ params, searchParams }: { param
 
   const { supabase } = await requireStaff();
   const { month, prev, next } = pickMonth(m);
-  const { from, to } = monthRange(month);
   const cur = currentQuarter();
 
   const { data: profile } = await supabase.from("profiles").select("id, name, role, group_id, pb_10k_s").eq("id", id).maybeSingle();
   if (!profile || profile.role !== "member") notFound();
 
-  const [{ data: group }, { data: dues }, { data: attended }, { data: slots }] = await Promise.all([
+  const [{ data: group }, { data: dues }, { sessions, total, categoryCounts }] = await Promise.all([
     profile.group_id ? supabase.from("groups").select("name").eq("id", profile.group_id).maybeSingle() : Promise.resolve({ data: null }),
     supabase.from("dues_payments").select("quarter, status").eq("member_id", id).in("quarter", [cur, quarterOfMonth(month)]),
-    supabase
-      .from("attendances")
-      .select("session_id, training_sessions!inner(starts_at, location, title, cancelled_at, training_categories(name))")
-      .eq("member_id", id)
-      .gte("training_sessions.starts_at", from)
-      .lt("training_sessions.starts_at", to),
-    supabase.from("session_slots").select("id").eq("cancelled", false).gte("starts_at", from).lt("starts_at", to),
+    getMonthlyAttendance(makeAttendanceRepository(supabase), { memberId: id, month }),
   ]);
-
-  const rows = (attended ?? [])
-    .filter((a) => a.training_sessions && !a.training_sessions.cancelled_at)
-    .map((a) => ({ id: a.session_id, ...a.training_sessions! }))
-    .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
-
-  const { data: records } = rows.length ? await supabase.from("activity_records").select("id, session_id").eq("member_id", id).in("session_id", rows.map((r) => r.id)) : { data: [] };
-  const recordOf = new Map((records ?? []).map((r) => [r.session_id, r.id]));
 
   const approved = (q: string) => dues?.some((d) => d.quarter === q && d.status === "approved") ?? false;
   const activeNow = approved(cur);
@@ -66,29 +53,28 @@ export default async function MemberDetailPage({ params, searchParams }: { param
         {!activeThen && (
           <p className="rounded-card bg-neutral px-4 py-3 text-caption text-muted">{quarterLabel(quarterOfMonth(month))}에는 준회원이었어요.</p>
         )}
-        <AttendanceSummary month={month} attended={rows.length} total={(slots ?? []).length} categories={rows.map((r) => r.training_categories?.name ?? "기타")} />
+        <AttendanceSummary month={month} attended={sessions.length} total={total} categoryCounts={categoryCounts} />
 
-        {rows.length === 0 ? (
+        {sessions.length === 0 ? (
           <p className="rounded-card border border-dashed border-line p-6 text-center text-muted">이 달에 출석한 훈련이 없어요.</p>
         ) : (
           <>
             <h2 className="-mb-1 mt-2 text-caption text-muted">출석한 훈련</h2>
             <ul className="rounded-card border border-line bg-card px-4">
-              {rows.map((r) => {
-                const p = kstParts(r.starts_at);
-                const recordId = recordOf.get(r.id);
+              {sessions.map((r) => {
+                const p = kstParts(r.startsAt);
                 return (
-                  <li key={r.id} className="flex items-center gap-3 border-b border-line-soft py-3 last:border-0">
+                  <li key={r.sessionId} className="flex items-center gap-3 border-b border-line-soft py-3 last:border-0">
                     <DayTile month={p.m} day={p.d} weekday={p.weekday} dim />
                     <div className="min-w-0 flex-1">
                       <p className="font-strong">{r.title}</p>
                       <p className="text-caption text-muted">
-                        {r.training_categories?.name && `${r.training_categories.name} · `}
+                        {r.categoryName && `${r.categoryName} · `}
                         {r.location}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end">
-                      {recordId ? <RecordPhotosLink recordId={recordId} /> : <span className="text-caption text-muted">기록 없음</span>}
+                      {r.recordId ? <RecordPhotosLink recordId={r.recordId} /> : <span className="text-caption text-muted">기록 없음</span>}
                     </div>
                   </li>
                 );

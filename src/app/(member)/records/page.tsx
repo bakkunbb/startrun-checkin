@@ -4,7 +4,9 @@ import Link from "next/link";
 import { DayTile } from "@/components/DayTile";
 import { MonthPager } from "@/components/MonthPager";
 import { AttendanceSummary } from "@/components/AttendanceSummary";
-import { monthLabel, monthRange, pickMonth, quarterOfMonth } from "@/lib/month";
+import { monthLabel, pickMonth, quarterOfMonth } from "@/lib/month";
+import { makeAttendanceRepository } from "@/features/attendance/data/supabaseAttendanceRepository";
+import { getMonthlyAttendance } from "@/features/attendance/domain/usecases/getMonthlyAttendance";
 import { PageTitle } from "../PageTitle";
 
 // ───────── 화면 ─────────
@@ -49,53 +51,35 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
 }
 
 async function MonthRecords({ member, month }: { member: NonNullable<Awaited<ReturnType<typeof requireMember>>>; month: string }) {
-  const { from, to } = monthRange(month);
-
-  const [{ data: attended }, { data: slots }] = await Promise.all([
-    member.supabase
-      .from("attendances")
-      .select("session_id, training_sessions!inner(starts_at, location, title, cancelled_at, training_categories(name))")
-      .eq("member_id", member.userId)
-      .gte("training_sessions.starts_at", from)
-      .lt("training_sessions.starts_at", to),
-    // 그 달에 열린 훈련 수 (취소 제외)
-    member.supabase.from("session_slots").select("id").eq("cancelled", false).gte("starts_at", from).lt("starts_at", to),
-  ]);
-
-  const rows = (attended ?? [])
-    .filter((a) => a.training_sessions && !a.training_sessions.cancelled_at)
-    .map((a) => ({ id: a.session_id, ...a.training_sessions! }))
-    .sort((a, b) => b.starts_at.localeCompare(a.starts_at));
-  const total = (slots ?? []).length;
-  const { data: records } = rows.length
-    ? await member.supabase.from("activity_records").select("session_id").eq("member_id", member.userId).in("session_id", rows.map((r) => r.id))
-    : { data: [] };
-  const recordedSet = new Set((records ?? []).map((r) => r.session_id));
+  const { sessions, total, categoryCounts } = await getMonthlyAttendance(makeAttendanceRepository(member.supabase), {
+    memberId: member.userId,
+    month,
+  });
 
   return (
     <>
-      <AttendanceSummary month={month} attended={rows.length} total={total} categories={rows.map((r) => r.training_categories?.name ?? "기타")} />
+      <AttendanceSummary month={month} attended={sessions.length} total={total} categoryCounts={categoryCounts} />
 
-      {rows.length === 0 ? (
+      {sessions.length === 0 ? (
         <p className="rounded-card border border-dashed border-line p-6 text-center text-muted">이 달에 출석한 훈련이 없어요.</p>
       ) : (
         <>
           <h2 className="-mb-1 mt-2 text-caption text-muted">출석한 훈련</h2>
           <ul className="rounded-card border border-line bg-card px-4">
-            {rows.map((r) => {
-              const p = kstParts(r.starts_at);
+            {sessions.map((r) => {
+              const p = kstParts(r.startsAt);
               return (
-                <li key={r.id} className="flex items-center gap-3 border-b border-line-soft py-3 last:border-0">
+                <li key={r.sessionId} className="flex items-center gap-3 border-b border-line-soft py-3 last:border-0">
                   <DayTile month={p.m} day={p.d} weekday={p.weekday} dim />
                   <div className="min-w-0 flex-1">
                     <p className="font-strong">{r.title}</p>
                     <p className="text-caption text-muted">
-                      {r.training_categories?.name && `${r.training_categories.name} · `}
+                      {r.categoryName && `${r.categoryName} · `}
                       {r.location}
                     </p>
                   </div>
-                  {recordedSet.has(r.id) && (
-                    <Link href={`/sessions/${r.id}/record?back=${encodeURIComponent(`/records?m=${month}`)}`} className="shrink-0 py-2.5 pl-2 text-caption text-muted">
+                  {r.recordId && (
+                    <Link href={`/sessions/${r.sessionId}/record?back=${encodeURIComponent(`/records?m=${month}`)}`} className="shrink-0 py-2.5 pl-2 text-caption text-muted">
                       기록 있음 ›
                     </Link>
                   )}

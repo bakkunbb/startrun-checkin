@@ -17,7 +17,7 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 - `src/features/<기능>/domain/`: 타입, 규칙, 저장소 인터페이스(`repository.ts`), `usecases/`. Supabase·Next·React·`data`를 가져오지 않는다(lint로 막음). 테스트는 `npm test`.
 - `src/features/<기능>/data/`: Supabase 구현. DB 행 모양은 여기서 domain 타입으로 바꾼다. `make…Repository(supabase)`로 요청마다 만든다.
 - 유스케이스는 규칙이 있거나 화면용으로 조합할 때만. 단순 조회는 저장소를 바로 부른다.
-- **진행 상황**: `sessions` 완료(본보기, 로그인 화면 동작 확인함). 남은 것: `attendance`(체크인·월별 출석), `records`(스크린샷), `members`(가입·내 정보 포함), `dues`, `settings` — 이 폴더들로 옮기기 전까지는 `app/`에서 Supabase를 직접 부르는 코드가 남아 있다.
+- **진행 상황**: `sessions` 완료(본보기, 로그인 화면 동작 확인함), `attendance`(체크인·월별 출석) 완료(화면 확인함). `records` 때 옮길 것: `sessions/[id]/record`의 출석 확인 조회, `AttendanceRepository.listRecordIds`(지금은 attendance가 `activity_records`를 직접 읽음 → records 저장소에서 받게). 남은 것: `records`(스크린샷), `members`(가입·내 정보 포함), `dues`, `settings` — 이 폴더들로 옮기기 전까지는 `app/`에서 Supabase를 직접 부르는 코드가 남아 있다.
 
 ## 화면 작업 순서
 
