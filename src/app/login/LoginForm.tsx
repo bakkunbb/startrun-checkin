@@ -12,12 +12,13 @@ export function LoginForm({ next }: { next?: string }) {
     <form action={action} className="flex flex-col gap-4">
       {next && <input type="hidden" name="next" value={next} />}
       {state.error && <Notice tone="error">{state.error}</Notice>}
-      <Field label="이메일" htmlFor="email">
+      <Field label="이메일 또는 아이디" htmlFor="email">
         <TextInput
           id="email"
           name="email"
-          type="email"
-          autoComplete="email"
+          type="text"
+          inputMode="email"
+          autoComplete="username"
           spellCheck={false}
           autoCapitalize="none"
           required

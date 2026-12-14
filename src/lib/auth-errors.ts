@@ -4,7 +4,7 @@ import type { AuthError } from "@supabase/supabase-js";
 export function authErrorMessage(error: AuthError): string {
   switch (error.code) {
     case "invalid_credentials":
-      return "이메일 또는 비밀번호가 맞지 않아요.";
+      return "아이디(이메일) 또는 비밀번호가 맞지 않아요.";
     case "email_not_confirmed":
       return "이메일 인증이 아직 안 됐어요. 메일함의 인증 링크를 눌러주세요.";
     case "user_already_exists":

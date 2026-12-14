@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { authErrorMessage } from "@/lib/auth-errors";
+import { toLoginEmail } from "@/lib/login-id";
 
 export type LoginState = { error?: string; email?: string };
 
@@ -11,11 +12,11 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const password = String(formData.get("password") ?? "");
 
   if (!email || !password) {
-    return { error: "이메일과 비밀번호를 입력해 주세요.", email };
+    return { error: "이메일(또는 아이디)과 비밀번호를 입력해 주세요.", email };
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({ email: toLoginEmail(email), password });
 
   if (error) {
     return { error: authErrorMessage(error), email };
