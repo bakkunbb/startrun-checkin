@@ -4,15 +4,14 @@ import { useActionState, useState, useTransition } from "react";
 import { Notice } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
 import { RecordInput } from "@/components/TimeInput";
+import type { DuesStatus } from "@/features/dues/domain/types";
 import { cancelDuesRequest, requestDues, saveRecords, type RecordsState } from "./actions";
-
-type DuesStatus = "approved" | "pending" | "rejected" | null;
 
 /** 분기 하나의 회비 상태 + 버튼 */
 export function DuesRow({ quarter, label, status, note, canRequest }: {
   quarter: string;
   label: string;
-  status: DuesStatus;
+  status: DuesStatus | null;
   note: string | null;
   canRequest: boolean;
 }) {
@@ -61,7 +60,7 @@ export function DuesRow({ quarter, label, status, note, canRequest }: {
   );
 }
 
-function StatusBadge({ status, canRequest }: { status: DuesStatus; canRequest: boolean }) {
+function StatusBadge({ status, canRequest }: { status: DuesStatus | null; canRequest: boolean }) {
   const [text, style] =
     status === "approved" ? ["승인됨 ✓", "bg-brand-soft text-brand"]
     : status === "pending" ? ["승인 대기 중", "bg-warn-bg text-warn-ink"]

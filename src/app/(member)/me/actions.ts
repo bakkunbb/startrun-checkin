@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { makeDuesRepository } from "@/features/dues/data/supabaseDuesRepository";
+import { requestDues as sendDuesRequest } from "@/features/dues/domain/usecases/requestDues";
 import { makeMemberRepository } from "@/features/members/data/supabaseMemberRepository";
 import { getMember } from "@/lib/member";
 import { canRequestQuarter } from "@/lib/quarter";
@@ -15,36 +17,22 @@ function refresh() {
 export async function requestDues(quarter: string): Promise<{ error?: string }> {
   const member = await getMember();
   if (!member) return { error: "다시 로그인해 주세요." };
-  if (!canRequestQuarter(quarter)) return { error: "지금은 이 분기 승인 요청 기간이 아니에요." };
-  const { supabase, userId } = member;
 
-  const { data: existing } = await supabase
-    .from("dues_payments")
-    .select("id, status")
-    .eq("member_id", userId)
-    .eq("quarter", quarter)
-    .maybeSingle();
-
-  const { error } = existing
-    ? await supabase.from("dues_payments").update({ status: "pending" }).eq("id", existing.id)
-    : await supabase.from("dues_payments").insert({ member_id: userId, quarter });
-
-  if (error) return { error: "승인 요청을 보내지 못했어요. 잠시 뒤에 다시 시도해 주세요." };
-  refresh();
-  return {};
+  const result = await sendDuesRequest(makeDuesRepository(member.supabase), {
+    memberId: member.userId,
+    quarter,
+    open: canRequestQuarter(quarter),
+  });
+  if (!result.error) refresh();
+  return result;
 }
 
 /** 승인 전 요청 취소 */
 export async function cancelDuesRequest(quarter: string): Promise<{ error?: string }> {
   const member = await getMember();
   if (!member) return { error: "다시 로그인해 주세요." };
-  const { error } = await member.supabase
-    .from("dues_payments")
-    .delete()
-    .eq("member_id", member.userId)
-    .eq("quarter", quarter)
-    .eq("status", "pending");
-  if (error) return { error: "요청을 취소하지 못했어요." };
+  const cancelled = await makeDuesRepository(member.supabase).cancelPending(member.userId, quarter);
+  if (!cancelled) return { error: "요청을 취소하지 못했어요." };
   refresh();
   return {};
 }

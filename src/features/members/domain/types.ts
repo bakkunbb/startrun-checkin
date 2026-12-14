@@ -1,3 +1,4 @@
+import type { DuesStatus } from "@/features/dues/domain/types";
 import type { GroupThreshold, RecordKind } from "@/lib/time";
 
 export type { GroupThreshold };
@@ -15,7 +16,7 @@ export type Member = {
   pb10kS: number | null;
 };
 
-export type DuesStatus = "approved" | "pending" | "rejected";
+export type { DuesStatus };
 
 export type MemberDues = { memberId: string; quarter: string; status: DuesStatus };
 

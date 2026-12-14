@@ -7,6 +7,7 @@ import { AttendanceSummary } from "@/components/AttendanceSummary";
 import { monthLabel, pickMonth, quarterOfMonth } from "@/lib/month";
 import { makeAttendanceRepository } from "@/features/attendance/data/supabaseAttendanceRepository";
 import { getMonthlyAttendance } from "@/features/attendance/domain/usecases/getMonthlyAttendance";
+import { makeDuesRepository } from "@/features/dues/data/supabaseDuesRepository";
 import { PageTitle } from "../PageTitle";
 
 // ───────── 화면 ─────────
@@ -19,17 +20,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
 
   const quarter = quarterOfMonth(month);
   // 운영진은 항상, 그 외에는 정회원이었던(회비 승인된) 분기만
-  let allowed = member.isStaff;
-  if (!allowed) {
-    const { data } = await member.supabase
-      .from("dues_payments")
-      .select("id")
-      .eq("member_id", member.userId)
-      .eq("quarter", quarter)
-      .eq("status", "approved")
-      .maybeSingle();
-    allowed = !!data;
-  }
+  const allowed = member.isStaff || (await makeDuesRepository(member.supabase).isApproved(member.userId, quarter));
 
   return (
     <>

@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { makeDuesRepository } from "@/features/dues/data/supabaseDuesRepository";
+import { reviewDues as saveReview } from "@/features/dues/domain/usecases/reviewDues";
 import { getMember } from "@/lib/member";
 
 type Result = { error?: string };
@@ -9,11 +11,8 @@ type Result = { error?: string };
 export async function reviewDues(id: string, status: "approved" | "rejected" | "pending", note?: string): Promise<Result> {
   const staff = await getMember();
   if (!staff?.isStaff) return { error: "운영진만 할 수 있어요." };
-  const { error } = await staff.supabase
-    .from("dues_payments")
-    .update({ status, note: status === "rejected" ? note?.trim() || null : null })
-    .eq("id", id);
-  if (error) return { error: "처리하지 못했어요. 잠시 뒤에 다시 시도해 주세요." };
+  const result = await saveReview(makeDuesRepository(staff.supabase), { id, status, note });
+  if (result.error) return result;
   revalidatePath("/admin/dues");
   revalidatePath("/admin/members");
   return {};

@@ -2,6 +2,8 @@ import { requireMember } from "@/lib/member";
 import { logout } from "@/app/login/actions";
 import { canRequestQuarter, currentQuarter, nextQuarter, quarterLabel, requestOpensLabel } from "@/lib/quarter";
 import { secondsToParts } from "@/lib/time";
+import { makeDuesRepository } from "@/features/dues/data/supabaseDuesRepository";
+import { getMyDues } from "@/features/dues/domain/usecases/getMyDues";
 import { makeMemberRepository } from "@/features/members/data/supabaseMemberRepository";
 import { PageTitle } from "../PageTitle";
 import { DuesRow, RecordsForm } from "./MeForms";
@@ -12,13 +14,10 @@ export default async function MePage() {
 
   const cur = currentQuarter();
   const next = nextQuarter(cur);
-  const [bests, { data: dues }] = await Promise.all([
+  const [bests, dues] = await Promise.all([
     makeMemberRepository(supabase).findPersonalBests(userId),
-    supabase.from("dues_payments").select("quarter, status, note").eq("member_id", userId).in("quarter", [cur, next]),
+    getMyDues(makeDuesRepository(supabase), { memberId: userId, quarter: cur, nextQuarter: next, canRequest: canRequestQuarter }),
   ]);
-  const duesOf = (q: string) => dues?.find((d) => d.quarter === q);
-  const nextOpen = canRequestQuarter(next);
-  const quarters = nextOpen || duesOf(next) ? [cur, next] : [cur];
 
   return (
     <>
@@ -41,17 +40,10 @@ export default async function MePage() {
           <p className="mb-3 text-caption text-muted">
             회비를 입금한 뒤 승인 요청을 눌러주세요. 운영진이 확인하면 정회원이 돼요.
           </p>
-          {quarters.map((q) => (
-            <DuesRow
-              key={q}
-              quarter={q}
-              label={quarterLabel(q)}
-              status={(duesOf(q)?.status as "approved" | "pending" | "rejected" | undefined) ?? null}
-              note={duesOf(q)?.note ?? null}
-              canRequest={canRequestQuarter(q)}
-            />
+          {dues.rows.map((r) => (
+            <DuesRow key={r.quarter} label={quarterLabel(r.quarter)} {...r} />
           ))}
-          {!nextOpen && (
+          {!dues.nextOpen && (
             <p className="mt-3 text-caption text-muted">
               {quarterLabel(next)} 모집은 {requestOpensLabel(next)}부터예요.
             </p>
