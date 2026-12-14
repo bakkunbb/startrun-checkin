@@ -35,13 +35,13 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 - **회원 화면 디자인 정리 (12/12 적용·검수 완료)**: 토큰 정리, 상단 줄 삭제, 훈련 탭(다음 훈련 크게 + 한 줄 목록 + 참석 명단), 내 기록 탭(월별 출석·분류별 횟수·출석 목록), 내 정보·로그인·가입·체크인. 운영진 화면(`admin/*`)도 같은 토큰으로 정리함(12/12). 시안: [docs/mockups/refine-all.html](docs/mockups/refine-all.html)
 - GitHub private 저장소 `startrun-checkin`.
 - **속도 개선**: 12/14 리팩터링과 함께 배포하고 배포 환경에서 측정 완료(수치는 [docs/decisions.md](docs/decisions.md)).
-- **시연용 배포**: Vercel `bakkun` 팀의 `startrun-checkin` 프로젝트 → https://startrun-checkin.vercel.app (함수 리전은 DB와 같은 서울 `icn1`, `vercel.json`. 지금은 `vercel deploy --prod`로 수동 배포. GitHub 자동 배포는 Vercel GitHub 앱 권한 필요). 데모 계정은 `demo.staff|demo.active|demo.assoc@example.com`
+- **시연용 배포**: Vercel `bakkun` 팀의 `startrun-checkin` 프로젝트 → https://startrun-checkin.vercel.app (함수 리전은 DB와 같은 서울 `icn1`, `vercel.json`. 지금은 `vercel deploy --prod`로 수동 배포. GitHub 자동 배포는 Vercel GitHub 앱 권한 필요). 데모·시험 계정은 12/14에 모두 삭제함(원격 DB에는 실제 계정만 있음).
 
 ## 다음 단계
 
-0. **운영진 계정** (결정은 [docs/decisions.md](docs/decisions.md)): ~~역할 잠금~~(완료) → ~~아이디 로그인 + 계정 생성·비밀번호 재발급 스크립트(`npm run staff`)~~(완료, 배포 전) → ~~비밀번호 변경 화면(`/password`)과 첫 로그인 강제 변경~~(완료, 배포 전) → 배포 후 실제 운영진 계정 2개 생성
+0. **운영진 계정** (결정은 [docs/decisions.md](docs/decisions.md)): ~~역할 잠금~~(완료) → ~~아이디 로그인 + 계정 생성·비밀번호 재발급 스크립트(`npm run staff`)~~(완료, 배포 전) → ~~비밀번호 변경 화면(`/password`)과 첫 로그인 강제 변경~~(완료, 배포 전) → 배포 후 실제 운영진 계정 생성(1개 만듦, 1개 남음)
 - **배포 전 주의**: `20261214000400_profiles_private.sql`은 원격에 미적용. `supabase db push --remote` 직후 배포한다(이전 코드는 참석 명단 이름이 비어 보임). 적용 후 역할별로 읽히는 범위를 확인한다.
-1. 실서비스 공개 준비: GitHub 자동 배포 연결, 데모 계정 정리, 환경 변수·도메인·가입 정책 점검
+1. 실서비스 공개 준비: GitHub 자동 배포 연결, ~~데모 계정 정리~~(완료), 환경 변수·도메인·가입 정책 점검
 2. (후순위) 기록 올리기 2단계: Suunto `.json` 파싱, Garmin 연동
 
 이전 주소 `startrun-admin.vercel.app`은 이미 공유한 링크를 위해 일부러 남겨 둔 별칭이다(지우지 않는다).
