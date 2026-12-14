@@ -17,7 +17,7 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 - `src/features/<기능>/domain/`: 타입, 규칙, 저장소 인터페이스(`repository.ts`), `usecases/`. Supabase·Next·React·`data`를 가져오지 않는다(lint로 막음). 테스트는 `npm test`.
 - `src/features/<기능>/data/`: Supabase 구현. DB 행 모양은 여기서 domain 타입으로 바꾼다. `make…Repository(supabase)`로 요청마다 만든다.
 - 유스케이스는 규칙이 있거나 화면용으로 조합할 때만. 단순 조회는 저장소를 바로 부른다.
-- **진행 상황**: `sessions` 완료(본보기, 로그인 화면 동작 확인함), `attendance`(체크인·월별 출석) 완료(화면 확인함). `records` 때 옮길 것: `sessions/[id]/record`의 출석 확인 조회, `AttendanceRepository.listRecordIds`(지금은 attendance가 `activity_records`를 직접 읽음 → records 저장소에서 받게). 남은 것: `records`(스크린샷), `members`(가입·내 정보 포함), `dues`, `settings` — 이 폴더들로 옮기기 전까지는 `app/`에서 Supabase를 직접 부르는 코드가 남아 있다.
+- **진행 상황**: `sessions` 완료(본보기, 로그인 화면 동작 확인함), `attendance`(체크인·월별 출석) 완료(화면 확인함). `records`(스크린샷) 완료. 남은 것: `members`(가입·내 정보 포함), `dues`, `settings` — 이 폴더들로 옮기기 전까지는 `app/`에서 Supabase를 직접 부르는 코드가 남아 있다.
 
 ## 화면 작업 순서
 
@@ -38,6 +38,7 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 
 ## 다음 단계
 
+0. **속도 개선 (다음 세션)**: 로그인 화면 한 번에 Supabase 왕복이 순서대로 여러 번 일어남. ① `getUser()` → `getClaims()`(`lib/supabase/middleware.ts`, `lib/member.ts`; 서명 키가 ES256이라 로컬 검증 가능. 삭제·강제 로그아웃은 토큰 만료까지 반영이 늦음) ② `next.config.ts`에 `experimental.staleTimes.dynamic: 30`(남의 변경은 최대 30초 늦게 보임) ③ 결과를 보고 훈련 탭의 순차 조회 합치기. 적용 전후 응답 시간을 잴 것. 속도 작업 뒤에 `members` 리팩터링
 1. 실서비스 공개 준비: GitHub 자동 배포 연결, 데모 계정 정리, 환경 변수·도메인·가입 정책 점검
 2. (후순위) 기록 올리기 2단계: Suunto `.json` 파싱, Garmin 연동
 

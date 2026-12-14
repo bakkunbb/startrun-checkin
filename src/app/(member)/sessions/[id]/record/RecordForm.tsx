@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { ACCEPT, newId, prepareImage, type PreparedImage } from "@/lib/image";
 import { PhotoViewer } from "@/components/PhotoViewer";
+import { MAX_FILES } from "@/features/records/domain/screenshotRules";
 import { commitScreenshots, deleteRecord } from "./actions";
 
 const BUCKET = "activity-screenshots";
-const MAX_FILES = 5;
 
 export type ExistingFile = { idx: number; url: string };
 type Added = { key: string; image: PreparedImage; preview: string };
