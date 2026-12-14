@@ -41,6 +41,7 @@ StartRun 러닝 크루의 **훈련 일정 공지·참석(RSVP), QR 체크인 출
 
 0. **운영진 계정** (결정은 [docs/decisions.md](docs/decisions.md)): ~~역할 잠금~~(완료) → ~~아이디 로그인 + 계정 생성·비밀번호 재발급 스크립트(`npm run staff`)~~(완료, 배포 전) → ~~비밀번호 변경 화면(`/password`)과 첫 로그인 강제 변경~~(완료, 배포 전) → 배포 후 실제 운영진 계정 생성(1개 만듦, 1개 남음)
 - **배포 전 주의**: `20261214000400_profiles_private.sql`은 원격에 미적용. `supabase db push --remote` 직후 배포한다(이전 코드는 참석 명단 이름이 비어 보임). 적용 후 역할별로 읽히는 범위를 확인한다.
+- **가입 메일**(진행 중): 배포 → Supabase 대시보드에 Gmail SMTP 설정 → `supabase/templates/confirmation.html`을 `Confirm signup` 양식에 붙여 넣기 → 실제 가입 시험. 그 뒤 회원 비밀번호 찾기.
 1. 실서비스 공개 준비: GitHub 자동 배포 연결, ~~데모 계정 정리~~(완료), 환경 변수·도메인·가입 정책 점검
 2. (후순위) 기록 올리기 2단계: Suunto `.json` 파싱, Garmin 연동
 
