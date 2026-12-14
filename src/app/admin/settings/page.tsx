@@ -1,16 +1,12 @@
+import { makeSettingsRepository } from "@/features/settings/data/supabaseSettingsRepository";
+import { getSettings } from "@/features/settings/domain/usecases/getSettings";
 import { requireStaff } from "@/lib/member";
 import { AdminHeader } from "../AdminHeader";
 import { CategoriesForm, GroupsForm } from "./SettingsForms";
 
 export default async function SettingsPage() {
   const { supabase } = await requireStaff();
-  const [{ data: groups }, { data: cats }, { data: profiles }, { data: sessions }] = await Promise.all([
-    supabase.from("groups").select("id, name, max_10k_s").order("sort_order"),
-    supabase.from("training_categories").select("id, name").is("archived_at", null).order("sort_order"),
-    supabase.from("profiles").select("group_id").eq("role", "member"),
-    supabase.from("training_sessions").select("category_id"),
-  ]);
-  const count = <T,>(list: T[] | null, pick: (x: T) => string | null, id: string) => (list ?? []).filter((x) => pick(x) === id).length;
+  const { groups, categories } = await getSettings(makeSettingsRepository(supabase));
 
   return (
     <>
@@ -20,22 +16,20 @@ export default async function SettingsPage() {
           <h2 className="text-title font-strong">그룹</h2>
           <p className="mb-4 mt-1 text-caption text-muted">가입할 때 10km 기록으로 자동 배정돼요.</p>
           <GroupsForm
-            initial={(groups ?? []).map((g) => ({
+            initial={groups.map((g) => ({
               key: g.id,
               id: g.id,
               name: g.name,
-              min: g.max_10k_s ? String(Math.floor(g.max_10k_s / 60)) : "",
-              sec: g.max_10k_s ? String(g.max_10k_s % 60) : "",
-              members: count(profiles, (p) => p.group_id, g.id),
+              min: g.max10kS ? String(Math.floor(g.max10kS / 60)) : "",
+              sec: g.max10kS ? String(g.max10kS % 60) : "",
+              members: g.members,
             }))}
           />
         </section>
         <section className="rounded-card border border-line bg-card p-4">
           <h2 className="text-title font-strong">훈련 분류</h2>
           <p className="mb-4 mt-1 text-caption text-muted">일정 등록 때 고르고, 멤버의 내 기록에서 분류별 횟수로 쓰여요.</p>
-          <CategoriesForm
-            initial={(cats ?? []).map((c) => ({ key: c.id, id: c.id, name: c.name, used: count(sessions, (s) => s.category_id, c.id) }))}
-          />
+          <CategoriesForm initial={categories.map((c) => ({ key: c.id, ...c }))} />
         </section>
       </main>
     </>
